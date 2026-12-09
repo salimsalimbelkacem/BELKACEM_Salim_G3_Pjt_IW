@@ -25,7 +25,7 @@
       <div class="error-box" role="alert">{{ error() }}</div>
     }
 
-    <div class="player-grid">
+    <div class="player-layout">
       <div class="questions">
         @for (question of quiz()!.questions; track question.id; let index = $index) {
           <mat-card appearance="outlined" class="question-card">
@@ -56,33 +56,37 @@
         }
       </div>
 
-      <aside class="summary-card surface-card">
-        <h2>Progression</h2>
+      <div class="submit-panel surface-card">
         <div class="progress-line">
-          <strong>{{ answeredCount() }} / {{ quiz()!.questions.length }}</strong>
+          <span>{{ answeredCount() }} / {{ quiz()!.questions.length }} questions répondues</span>
           <span>{{ progress() }}%</span>
         </div>
         <mat-progress-bar mode="determinate" [value]="progress()" aria-label="Progression du quiz" />
-        <p class="muted">Répondez à toutes les questions pour soumettre. Le score est calculé immédiatement après l’envoi.</p>
-        <button
-          mat-flat-button
-          color="primary"
-          type="button"
-          (click)="submit()"
-          [disabled]="!canSubmit()"
-          class="submit-button"
-        >
-          @if (submitting()) {
-            <mat-spinner diameter="18" />
-          } @else {
-            <mat-icon aria-hidden="true">send</mat-icon>
-          }
-          Soumettre mes réponses
-        </button>
-        @if (!canSubmit()) {
-          <p class="muted small">Encore {{ quiz()!.questions.length - answeredCount() }} question(s) sans réponse.</p>
-        }
-      </aside>
+        <div class="submit-row">
+          <p class="muted">
+            @if (!canSubmit()) {
+              Encore {{ quiz()!.questions.length - answeredCount() }} question(s) sans réponse. Le score est calculé immédiatement après l’envoi.
+            } @else {
+              Toutes les questions ont une réponse. Prêt à soumettre.
+            }
+          </p>
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            (click)="submit()"
+            [disabled]="!canSubmit()"
+            class="submit-button"
+          >
+            @if (submitting()) {
+              <mat-spinner diameter="18" />
+            } @else {
+              <mat-icon aria-hidden="true">send</mat-icon>
+            }
+            Soumettre mes réponses
+          </button>
+        </div>
+      </div>
     </div>
   }
 </section>
