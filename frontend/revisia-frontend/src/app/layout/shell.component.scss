@@ -4,13 +4,15 @@
 }
 
 .shell-container {
+  --mat-sidenav-container-shape: 0px;
   min-height: 100vh;
   background: var(--bg-base);
 }
 
 .shell-sidenav {
-  width: 282px;
+  width: 224px;
   border-right: 1px solid var(--border);
+  border-radius: 0;
   background: var(--bg-surface);
 }
 
