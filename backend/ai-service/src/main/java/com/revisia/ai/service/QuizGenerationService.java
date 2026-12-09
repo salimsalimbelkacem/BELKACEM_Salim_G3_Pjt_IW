@@ -26,19 +26,22 @@ public class QuizGenerationService {
     private final AiAuditService auditService;
     private final AiEventPublisher eventPublisher;
     private final AiProperties properties;
+    private final ProviderSettingsService settingsService;
 
     public QuizGenerationService(
             CourseClient courseClient,
             AiProviderRouter providerRouter,
             AiAuditService auditService,
             AiEventPublisher eventPublisher,
-            AiProperties properties
+            AiProperties properties,
+            ProviderSettingsService settingsService
     ) {
         this.courseClient = courseClient;
         this.providerRouter = providerRouter;
         this.auditService = auditService;
         this.eventPublisher = eventPublisher;
         this.properties = properties;
+        this.settingsService = settingsService;
     }
 
     public void processRequested(QuizGenerationRequestedEvent event) {
@@ -83,7 +86,7 @@ public class QuizGenerationService {
             auditService.generationFailure(jobId, quizId, ex.getMessage(), elapsed(startedAt));
             throw ex;
         }
-        String courseText = truncate(course.text(), properties.getMaxCourseChars());
+        String courseText = truncate(course.text(), settingsService.current().maxCourseChars());
         GenerationPrompt prompt = new GenerationPrompt(
                 jobId,
                 quizId,

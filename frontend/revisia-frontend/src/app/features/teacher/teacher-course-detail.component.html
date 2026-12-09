@@ -70,6 +70,10 @@
             </button>
           </form>
 
+          @if (engineLabel()) {
+            <p class="muted engine-line">Moteur actuel : {{ engineLabel() }}</p>
+          }
+
           @if (currentJob()) {
             <app-job-status [status]="currentJob()!.status" [error]="currentJob()!.error" />
           }

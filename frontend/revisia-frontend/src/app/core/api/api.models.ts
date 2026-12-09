@@ -221,3 +221,46 @@ export function statusLabel(status: QuizStatus | GenerationStatus | string): str
       return status;
   }
 }
+
+export type ProviderMode = 'LOCAL' | 'CLOUD' | 'MOCK';
+
+export interface ProviderSettingsView {
+  mode: ProviderMode;
+  baseUrl: string;
+  model: string;
+  hasApiKey: boolean;
+  apiKeyLast4: string | null;
+  source: string;
+  fallbackToMock: boolean;
+}
+
+export interface ProviderSettingsRequest {
+  mode: ProviderMode;
+  baseUrl: string;
+  model: string;
+  apiKey?: string | null;
+  clearApiKey?: boolean;
+}
+
+export interface ProviderTestResult {
+  ok: boolean;
+  message: string;
+  latencyMs: number;
+  provider: string;
+  model: string;
+}
+
+export interface LocalModels {
+  models: string[];
+}
+
+export function providerModeLabel(mode: ProviderMode): string {
+  switch (mode) {
+    case 'LOCAL':
+      return 'Local (Ollama du service)';
+    case 'CLOUD':
+      return 'Cloud (clé API)';
+    case 'MOCK':
+      return 'Mock hors-ligne';
+  }
+}

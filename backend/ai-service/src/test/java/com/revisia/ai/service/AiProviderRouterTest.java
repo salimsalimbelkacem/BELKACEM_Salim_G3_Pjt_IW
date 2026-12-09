@@ -25,6 +25,7 @@ class AiProviderRouterTest {
     private AiProperties properties;
     private OpenAiProvider openAiProvider;
     private MockAiProvider mockAiProvider;
+    private ProviderSettingsService settingsService;
     private AiProviderRouter router;
 
     @BeforeEach
@@ -36,11 +37,12 @@ class AiProviderRouterTest {
         properties.getRetry().setInitialDelayMs(0);
         openAiProvider = mock(OpenAiProvider.class);
         mockAiProvider = mock(MockAiProvider.class);
-        when(openAiProvider.name()).thenReturn("openai");
-        when(openAiProvider.model()).thenReturn("gpt-test");
+        settingsService = mock(ProviderSettingsService.class);
+        when(settingsService.current()).thenReturn(new EffectiveProviderConfig(
+                ProviderMode.CLOUD, "https://api.openai.com/v1", "gpt-test", "test-key", "openai", 120000, "environment"));
         when(mockAiProvider.name()).thenReturn("mock");
         when(mockAiProvider.model()).thenReturn("mock-test");
-        router = new AiProviderRouter(properties, openAiProvider, mockAiProvider);
+        router = new AiProviderRouter(properties, openAiProvider, mockAiProvider, settingsService);
     }
 
     @Test
@@ -69,7 +71,8 @@ class AiProviderRouterTest {
 
     @Test
     void forcedMockDoesNotCallOpenAi() {
-        properties.setProvider("mock");
+        when(settingsService.current()).thenReturn(new EffectiveProviderConfig(
+                ProviderMode.MOCK, "", "mock-test", "", "mock", 16000, "environment"));
         when(mockAiProvider.generateQuiz(any())).thenReturn(List.of());
 
         AiGenerationResult result = router.generate(generationPrompt());

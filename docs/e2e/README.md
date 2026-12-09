@@ -10,7 +10,8 @@ Collection: `revisia-bruno/` (Bruno format). It covers, in order:
 4. `04-quiz` — generate quiz (RabbitMQ primary path; gRPC fallback accepted), generation job, draft read/update, add/update question, publish, GraphQL `publishedQuizzes`/`myQuizzes`.
 5. `05-attempt` — submit an attempt on the seeded published quiz, read it back, GraphQL history, teacher statistics (REST + GraphQL).
 6. `06-ai` — SSE streamed explanation (`event:token` then `event:done`).
-7. `07-security` — negative checks: no token `401`, teacher explanation `403`, correct question `409`, student upload `403`, malformed UUID `400`.
+7. `08-ai-settings` — teacher reads/selects provider settings (local model must be pre-pulled by an operator: `docker compose exec ollama ollama pull qwen2.5:3b-instruct`), lists downloaded local models, tests the connection, and the student-403 check.
+8. `07-security` — negative checks: no token `401`, teacher explanation `403`, correct question `409`, student upload `403`, malformed UUID `400`.
 
 Run it against a running stack (Docker Compose or the locally started services):
 

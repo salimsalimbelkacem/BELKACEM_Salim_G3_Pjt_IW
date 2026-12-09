@@ -1,0 +1,227 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Enseignant · Réglages</p>
+      <h1 class="page-title">Moteur IA</h1>
+      <p class="page-subtitle">Choisissez le moteur qui génère vos brouillons de quiz et vos explications : modèle local déjà téléchargé par l’équipe du service, ou votre propre clé API cloud. Les étudiants ne voient que des quiz publiés.</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-block"><mat-spinner diameter="44" /></div>
+  } @else if (error() && !settings()) {
+    <div class="error-box" role="alert">{{ error() }}</div>
+    <div class="actions-end" style="margin-top: 16px">
+      <button mat-flat-button color="primary" type="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else {
+    @if (currentSummary()) {
+      <div class="current-box surface-card" role="status">
+        <mat-icon aria-hidden="true">smart_toy</mat-icon>
+        <p>
+          <strong>Moteur actuel :</strong> {{ currentSummary() }}
+          <span class="muted">
+            (source : {{ settings()!.source === 'database' ? 'réglage enregistré' : 'variables d’environnement' }})
+          </span>
+        </p>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="form-stack" novalidate>
+      <mat-card appearance="outlined" class="panel">
+        <mat-card-header>
+          <mat-card-title>Choisir le moteur</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-radio-group formControlName="mode" class="mode-group" aria-label="Mode du moteur IA">
+            <mat-radio-button value="LOCAL" class="mode-option">
+              <span class="mode-text">
+                <strong>Local (Ollama du service)</strong>
+                <span class="muted">Modèle déjà téléchargé par l’équipe du service. Aucune clé API, fonctionne hors-ligne.</span>
+              </span>
+            </mat-radio-button>
+            <mat-radio-button value="CLOUD" class="mode-option">
+              <span class="mode-text">
+                <strong>Cloud (votre clé API)</strong>
+                <span class="muted">Vous fournissez la clé et le modèle (OpenAI ou tout fournisseur compatible).</span>
+              </span>
+            </mat-radio-button>
+            <mat-radio-button value="MOCK" class="mode-option">
+              <span class="mode-text">
+                <strong>Mock hors-ligne</strong>
+                <span class="muted">Générateur déterministe sans modèle — utile pour tester sans aucun service IA.</span>
+              </span>
+            </mat-radio-button>
+          </mat-radio-group>
+        </mat-card-content>
+      </mat-card>
+
+      @if (isLocal()) {
+        <mat-card appearance="outlined" class="panel">
+          <mat-card-header>
+            <mat-card-title>Modèle local téléchargé</mat-card-title>
+            <mat-card-subtitle>Les téléchargements de modèles sont réservés à l’équipe du service (`docker compose exec ollama ollama pull &lt;modèle&gt;`). Vous sélectionnez ici un modèle déjà présent.</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="form-stack">
+              <mat-form-field appearance="outline">
+                <mat-label>URL du service Ollama</mat-label>
+                <input matInput formControlName="baseUrl" placeholder="http://ollama:11434/v1" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Modèle téléchargé</mat-label>
+                <mat-select formControlName="model">
+                  @for (model of downloadedModels(); track model) {
+                    <mat-option [value]="model">{{ model }}</mat-option>
+                  }
+                </mat-select>
+                @if (!downloadedModels().length) {
+                  <mat-hint>Aucun modèle téléchargé détecté pour le moment.</mat-hint>
+                }
+              </mat-form-field>
+
+              @if (modelsError()) {
+                <div class="error-box" role="alert">{{ modelsError() }}</div>
+              }
+
+              <div class="toolbar-row">
+                <button mat-stroked-button type="button" (click)="refreshModels()" [disabled]="modelsLoading()">
+                  <mat-icon aria-hidden="true">refresh</mat-icon>
+                  Actualiser la liste des modèles
+                </button>
+                @if (modelsLoading()) {
+                  <mat-spinner diameter="18" />
+                }
+              </div>
+
+              @if (!downloadedModels().length && !modelsError()) {
+                <p class="muted">
+                  Aucun modèle détecté. Un administrateur du service doit d’abord télécharger un modèle, par exemple&nbsp;:
+                  <code>docker compose exec ollama ollama pull qwen2.5:3b-instruct</code>
+                </p>
+              }
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @if (isCloud()) {
+        <mat-card appearance="outlined" class="panel">
+          <mat-card-header>
+            <mat-card-title>Votre fournisseur cloud</mat-card-title>
+            <mat-card-subtitle>La clé est chiffrée côté serveur et n’est jamais réaffichée (seuls les 4 derniers caractères sont montrés).</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="form-stack">
+              <mat-form-field appearance="outline">
+                <mat-label>URL de base (compatible OpenAI)</mat-label>
+                <input matInput formControlName="baseUrl" placeholder="https://api.openai.com/v1" />
+                @if (form.controls.baseUrl.hasError('required') && form.controls.baseUrl.touched) {
+                  <mat-error>L’URL de base est requise.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Modèle</mat-label>
+                <input matInput formControlName="model" placeholder="gpt-4o-mini" />
+                @if (form.controls.model.hasError('required') && form.controls.model.touched) {
+                  <mat-error>Le nom du modèle est requis.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Clé API</mat-label>
+                <mat-icon matPrefix aria-hidden="true">vpn_key</mat-icon>
+                <input
+                  matInput
+                  [type]="hideApiKey() ? 'password' : 'text'"
+                  formControlName="apiKey"
+                  autocomplete="off"
+                  [placeholder]="settings()?.hasApiKey ? 'Clé enregistrée (••••' + settings()?.apiKeyLast4 + ') — saisir pour remplacer' : 'sk-…'"
+                />
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="toggleApiKeyVisibility()"
+                  [attr.aria-label]="hideApiKey() ? 'Afficher la clé API saisie' : 'Masquer la clé API saisie'"
+                >
+                  <mat-icon aria-hidden="true">{{ hideApiKey() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
+                <mat-hint>
+                  @if (settings()?.hasApiKey) {
+                    Une clé est déjà enregistrée (••••{{ settings()!.apiKeyLast4 }}). Laissez le champ vide pour la conserver.
+                  } @else {
+                    Aucune clé enregistrée. La génération cloud échouera (repli mock) tant qu’aucune clé n’est saisie.
+                  }
+                </mat-hint>
+              </mat-form-field>
+
+              @if (settings()?.hasApiKey) {
+                <div class="toolbar-row">
+                  <button mat-stroked-button color="warn" type="button" (click)="clearApiKey()">
+                    <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                    Retirer la clé enregistrée
+                  </button>
+                </div>
+              }
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @if (isMock()) {
+        <mat-card appearance="outlined" class="panel">
+          <mat-card-header>
+            <mat-card-title>Mock hors-ligne</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="muted panel-note">
+              Les questions sont construites par extraction de termes du cours (texte à trous), et les explications
+              sont des modèles déterministes. Aucun appel réseau n’est effectué. Si le moteur local ou cloud échoue,
+              la génération retombe automatiquement sur ce même mock.
+            </p>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @if (testResult()) {
+        <div class="test-box" [class.ok]="testResult()!.ok" [class.failed]="!testResult()!.ok" role="status">
+          <mat-icon aria-hidden="true">{{ testResult()!.ok ? 'check_circle' : 'error' }}</mat-icon>
+          <p>
+            <strong>{{ testResult()!.ok ? 'Connexion réussie' : 'Connexion impossible' }}</strong> ·
+            {{ testResult()!.provider }} / {{ testResult()!.model }} · {{ testResult()!.latencyMs }} ms<br />
+            <span class="muted">{{ testResult()!.message }}</span>
+          </p>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="error-box" role="alert">{{ error() }}</div>
+      }
+      @if (testing()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Test de connexion en cours" />
+      }
+
+      <div class="actions-end">
+        <button mat-stroked-button color="primary" type="button" (click)="test()" [disabled]="testing() || saving()">
+          @if (testing()) {
+            <mat-spinner diameter="18" />
+          } @else {
+            <mat-icon aria-hidden="true">wifi_tethering</mat-icon>
+          }
+          Tester la connexion
+        </button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving() || testing() || form.invalid">
+          @if (saving()) {
+            <mat-spinner diameter="18" />
+          } @else {
+            <mat-icon aria-hidden="true">save</mat-icon>
+          }
+          Enregistrer les paramètres
+        </button>
+      </div>
+    </form>
+  }
+</section>

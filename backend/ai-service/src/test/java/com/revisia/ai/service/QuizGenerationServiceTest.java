@@ -43,12 +43,16 @@ class QuizGenerationServiceTest {
         router = mock(AiProviderRouter.class);
         auditService = mock(AiAuditService.class);
         eventPublisher = mock(AiEventPublisher.class);
+        ProviderSettingsService settingsService = mock(ProviderSettingsService.class);
+        when(settingsService.current()).thenReturn(new EffectiveProviderConfig(
+                ProviderMode.CLOUD, "https://api.openai.com/v1", "gpt-test", "test-key", "openai", 120000, "environment"));
         service = new QuizGenerationService(
                 courseClient,
                 router,
                 auditService,
                 eventPublisher,
-                new AiProperties()
+                new AiProperties(),
+                settingsService
         );
         when(courseClient.fetchText(courseId)).thenReturn(new CourseText(
                 courseId,

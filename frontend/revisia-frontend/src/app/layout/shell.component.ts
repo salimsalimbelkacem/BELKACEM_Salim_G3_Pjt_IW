@@ -87,6 +87,7 @@ export class ShellComponent implements OnDestroy {
         { label: 'Tableau de bord', path: '/teacher/dashboard', icon: 'dashboard' },
         { label: 'Cours', path: '/teacher/courses', icon: 'school' },
         { label: 'Quiz', path: '/teacher/quizzes', icon: 'quiz' },
+        { label: 'Moteur IA', path: '/teacher/settings', icon: 'smart_toy' },
       ];
     }
     return [

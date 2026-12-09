@@ -34,13 +34,14 @@ app:
   rabbit:
     listeners-enabled: ${RABBIT_LISTENERS_ENABLED:true}
   ai:
-    provider: ${AI_PROVIDER:openai}
+    provider: ${AI_PROVIDER:local}
     fallback-to-mock: ${AI_FALLBACK_TO_MOCK:true}
     max-course-chars: ${AI_MAX_COURSE_CHARS:120000}
+    local-max-course-chars: ${AI_LOCAL_MAX_COURSE_CHARS:16000}
     openai:
       api-key: ${OPENAI_API_KEY:}
-      base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
-      model: ${AI_MODEL:gpt-4o-mini}
+      base-url: ${OPENAI_BASE_URL:http://ollama:11434/v1}
+      model: ${AI_MODEL:qwen2.5:3b-instruct}
       temperature: ${AI_TEMPERATURE:0.4}
       max-tokens: ${AI_MAX_TOKENS:2400}
       timeout-seconds: ${AI_TIMEOUT_SECONDS:90}
@@ -49,6 +50,8 @@ app:
       initial-delay-ms: ${AI_RETRY_INITIAL_DELAY_MS:700}
     mock:
       stream-delay-ms: ${AI_MOCK_STREAM_DELAY_MS:15}
+    settings:
+      secret: ${AI_SETTINGS_SECRET:}
     grpc:
       enabled: ${AI_GRPC_ENABLED:true}
       port: ${AI_GRPC_PORT:9090}

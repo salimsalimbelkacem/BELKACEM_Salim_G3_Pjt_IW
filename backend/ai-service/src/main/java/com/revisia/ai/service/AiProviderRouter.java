@@ -19,19 +19,23 @@ public class AiProviderRouter {
     private final AiProperties properties;
     private final OpenAiProvider openAiProvider;
     private final MockAiProvider mockAiProvider;
+    private final ProviderSettingsService settingsService;
 
     public AiProviderRouter(
             AiProperties properties,
             OpenAiProvider openAiProvider,
-            MockAiProvider mockAiProvider
+            MockAiProvider mockAiProvider,
+            ProviderSettingsService settingsService
     ) {
         this.properties = properties;
         this.openAiProvider = openAiProvider;
         this.mockAiProvider = mockAiProvider;
+        this.settingsService = settingsService;
     }
 
     public AiGenerationResult generate(GenerationPrompt prompt) {
-        if (isMockForced()) {
+        EffectiveProviderConfig config = settingsService.current();
+        if (config.mode() == ProviderMode.MOCK) {
             return new AiGenerationResult(
                     mockQuestions(prompt),
                     mockAiProvider.name(),
@@ -47,8 +51,8 @@ public class AiProviderRouter {
                 List<AiQuestion> questions = openAiProvider.generateQuiz(prompt);
                 return new AiGenerationResult(
                         questions,
-                        openAiProvider.name(),
-                        openAiProvider.model(),
+                        config.displayName(),
+                        config.model(),
                         false,
                         null
                 );
@@ -78,7 +82,8 @@ public class AiProviderRouter {
     }
 
     public AiExplanationResult streamExplanation(ExplanationPrompt prompt, TokenConsumer consumer) throws Exception {
-        if (isMockForced()) {
+        EffectiveProviderConfig config = settingsService.current();
+        if (config.mode() == ProviderMode.MOCK) {
             TrackingTokenConsumer tracking = new TrackingTokenConsumer(consumer);
             try {
                 mockAiProvider.streamExplanation(prompt, tracking);
@@ -100,8 +105,8 @@ public class AiProviderRouter {
             try {
                 openAiProvider.streamExplanation(prompt, tracking);
                 return new AiExplanationResult(
-                        openAiProvider.name(),
-                        openAiProvider.model(),
+                        config.displayName(),
+                        config.model(),
                         tracking.count(),
                         false,
                         null
@@ -148,10 +153,6 @@ public class AiProviderRouter {
         } catch (RuntimeException ex) {
             throw new AiProviderException("Mock AI generation failed", false, ex);
         }
-    }
-
-    private boolean isMockForced() {
-        return "mock".equalsIgnoreCase(properties.getProvider());
     }
 
     private void sleepBeforeRetry(int attempt) {

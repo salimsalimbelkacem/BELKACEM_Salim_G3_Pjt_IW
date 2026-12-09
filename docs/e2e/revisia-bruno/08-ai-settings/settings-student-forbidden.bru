@@ -1,0 +1,21 @@
+meta {
+  name: Student cannot read AI settings
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/ai/settings
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{studentToken}}
+}
+
+tests {
+  test("student gets 403 on settings", function() {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

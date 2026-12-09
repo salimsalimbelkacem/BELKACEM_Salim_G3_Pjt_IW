@@ -11,7 +11,15 @@ import com.revisia.ai.service.ExplanationPrompt;
 import com.revisia.ai.service.GenerationPrompt;
 import com.revisia.ai.service.PromptFactory;
 import com.revisia.ai.service.QuestionOutputParser;
+import com.revisia.ai.repository.AiProviderSettingsRepository;
+import com.revisia.ai.service.ApiKeyCipher;
+import com.revisia.ai.service.ProviderSettingsService;
 import com.revisia.ai.service.QuestionOutputValidator;
+
+import java.util.Optional;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -97,13 +105,43 @@ class OpenAiProviderTest {
     }
 
     private OpenAiProvider provider() {
+        return provider("openai", "test-key");
+    }
+
+    private OpenAiProvider provider(String providerMode, String apiKey) {
         AiProperties properties = new AiProperties();
-        properties.getOpenai().setApiKey("test-key");
+        properties.setProvider(providerMode);
+        properties.getOpenai().setApiKey(apiKey);
         properties.getOpenai().setBaseUrl("http://localhost:" + server.getAddress().getPort() + "/v1");
         properties.getOpenai().setModel("gpt-test");
         properties.getOpenai().setTimeoutSeconds(5);
         QuestionOutputParser parser = new QuestionOutputParser(objectMapper, new QuestionOutputValidator());
-        return new OpenAiProvider(properties, new PromptFactory(), parser, objectMapper);
+        AiProviderSettingsRepository repository = mock(AiProviderSettingsRepository.class);
+        when(repository.findById(1)).thenReturn(Optional.empty());
+        ProviderSettingsService settings = new ProviderSettingsService(
+                repository,
+                new ApiKeyCipher(properties, "internal-test-secret"),
+                properties,
+                objectMapper
+        );
+        return new OpenAiProvider(properties, new PromptFactory(), parser, objectMapper, settings);
+    }
+
+    @Test
+    void generatesWithoutApiKeyInLocalMode() throws Exception {
+        server = server(exchange -> {
+            String content = questionsJson(5);
+            String response = objectMapper.writeValueAsString(objectMapper.createObjectNode()
+                    .set("choices", objectMapper.createArrayNode().add(
+                            objectMapper.createObjectNode().set("message",
+                                    objectMapper.createObjectNode().put("content", content))
+                    )));
+            respond(exchange, 200, response);
+        });
+
+        List<AiQuestion> questions = provider("local", "").generateQuiz(generationPrompt());
+
+        assertThat(questions).hasSize(5);
     }
 
     private HttpServer server(com.sun.net.httpserver.HttpHandler handler) throws IOException {

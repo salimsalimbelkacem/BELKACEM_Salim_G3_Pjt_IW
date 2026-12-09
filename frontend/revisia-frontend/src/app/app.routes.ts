@@ -46,6 +46,14 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'settings',
+            title: 'Moteur IA — RévisIA',
+            loadComponent: () =>
+              import('./features/teacher/teacher-ai-settings.component').then(
+                (m) => m.TeacherAiSettingsComponent,
+              ),
+          },
+          {
             path: 'quizzes',
             title: 'Mes quiz — RévisIA',
             loadComponent: () =>

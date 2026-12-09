@@ -1,0 +1,22 @@
+meta {
+  name: List downloaded local models
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/ai/local/models
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{teacherToken}}
+}
+
+tests {
+  test("downloaded models listed (operator pre-pulled)", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().models).to.be.an("array");
+  });
+}

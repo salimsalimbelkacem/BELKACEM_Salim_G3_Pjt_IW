@@ -13,6 +13,9 @@ import com.revisia.ai.service.ExplanationPrompt;
 import com.revisia.ai.service.GenerationPrompt;
 import com.revisia.ai.service.PromptFactory;
 import com.revisia.ai.service.QuestionOutputParser;
+import com.revisia.ai.service.EffectiveProviderConfig;
+import com.revisia.ai.service.ProviderMode;
+import com.revisia.ai.service.ProviderSettingsService;
 import com.revisia.ai.service.TokenConsumer;
 import org.springframework.stereotype.Component;
 
@@ -31,6 +34,7 @@ import java.util.List;
 public class OpenAiProvider implements AiProvider {
 
     private final AiProperties properties;
+    private final ProviderSettingsService settingsService;
     private final PromptFactory promptFactory;
     private final QuestionOutputParser outputParser;
     private final ObjectMapper objectMapper;
@@ -40,9 +44,11 @@ public class OpenAiProvider implements AiProvider {
             AiProperties properties,
             PromptFactory promptFactory,
             QuestionOutputParser outputParser,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            ProviderSettingsService settingsService
     ) {
         this.properties = properties;
+        this.settingsService = settingsService;
         this.promptFactory = promptFactory;
         this.outputParser = outputParser;
         this.objectMapper = objectMapper;
@@ -51,21 +57,26 @@ public class OpenAiProvider implements AiProvider {
                 .build();
     }
 
+    public EffectiveProviderConfig effectiveConfig() {
+        return settingsService.current();
+    }
+
     @Override
     public String name() {
-        return "openai";
+        return effectiveConfig().displayName();
     }
 
     @Override
     public String model() {
-        return properties.getOpenai().getModel();
+        return effectiveConfig().model();
     }
 
     @Override
     public List<AiQuestion> generateQuiz(GenerationPrompt prompt) {
-        requireApiKey();
+        EffectiveProviderConfig config = effectiveConfig();
+        requireApiKey(config);
         ObjectNode body = objectMapper.createObjectNode();
-        body.put("model", properties.getOpenai().getModel());
+        body.put("model", config.model());
         body.put("temperature", properties.getOpenai().getTemperature());
         body.put("max_tokens", properties.getOpenai().getMaxTokens());
         body.putObject("response_format").put("type", "json_object");
@@ -73,7 +84,7 @@ public class OpenAiProvider implements AiProvider {
         addMessage(messages, "system", promptFactory.generationSystemPrompt(prompt.questionCount()));
         addMessage(messages, "user", promptFactory.generationUserPrompt(prompt));
 
-        JsonNode response = execute(body, false);
+        JsonNode response = execute(body, false, config);
         JsonNode contentNode = response.path("choices").path(0).path("message").path("content");
         if (contentNode.isMissingNode() || contentNode.isNull()) {
             throw new AiOutputException("La réponse OpenAI ne contient pas de contenu");
@@ -83,9 +94,10 @@ public class OpenAiProvider implements AiProvider {
 
     @Override
     public void streamExplanation(ExplanationPrompt prompt, TokenConsumer consumer) throws Exception {
-        requireApiKey();
+        EffectiveProviderConfig config = effectiveConfig();
+        requireApiKey(config);
         ObjectNode body = objectMapper.createObjectNode();
-        body.put("model", properties.getOpenai().getModel());
+        body.put("model", config.model());
         body.put("temperature", properties.getOpenai().getTemperature());
         body.put("max_tokens", properties.getOpenai().getMaxTokens());
         body.put("stream", true);
@@ -94,7 +106,7 @@ public class OpenAiProvider implements AiProvider {
         addMessage(messages, "system", promptFactory.explanationSystemPrompt());
         addMessage(messages, "user", promptFactory.explanationUserPrompt(prompt));
 
-        HttpRequest request = buildRequest(body);
+        HttpRequest request = buildRequest(body, config);
         HttpResponse<java.io.InputStream> response;
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
@@ -135,8 +147,8 @@ public class OpenAiProvider implements AiProvider {
         }
     }
 
-    private JsonNode execute(ObjectNode body, boolean stream) {
-        HttpRequest request = buildRequest(body);
+    private JsonNode execute(ObjectNode body, boolean stream, EffectiveProviderConfig config) {
+        HttpRequest request = buildRequest(body, config);
         HttpResponse<String> response;
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
@@ -156,23 +168,25 @@ public class OpenAiProvider implements AiProvider {
         }
     }
 
-    private HttpRequest buildRequest(ObjectNode body) {
-        String baseUrl = properties.getOpenai().getBaseUrl();
+    private HttpRequest buildRequest(ObjectNode body, EffectiveProviderConfig config) {
+        String baseUrl = config.baseUrl();
         while (baseUrl.endsWith("/")) {
             baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
         }
         try {
-            return HttpRequest.newBuilder()
+            HttpRequest.Builder builder = HttpRequest.newBuilder()
                     .uri(URI.create(baseUrl + "/chat/completions"))
                     .timeout(Duration.ofSeconds(properties.getOpenai().getTimeoutSeconds()))
-                    .header("Authorization", "Bearer " + properties.getOpenai().getApiKey())
                     .header("Content-Type", "application/json")
                     .header("Accept", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(
                             objectMapper.writeValueAsString(body),
                             StandardCharsets.UTF_8
-                    ))
-                    .build();
+                    ));
+            if (config.apiKey() != null && !config.apiKey().isBlank()) {
+                builder.header("Authorization", "Bearer " + config.apiKey());
+            }
+            return builder.build();
         } catch (IOException ex) {
             throw new AiProviderException("Could not serialize OpenAI request", false, ex);
         }
@@ -220,10 +234,12 @@ public class OpenAiProvider implements AiProvider {
         return value.length() <= maxLength ? value : value.substring(0, maxLength);
     }
 
-    private void requireApiKey() {
-        String apiKey = properties.getOpenai().getApiKey();
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new AiProviderException("OpenAI API key is not configured", false);
+    private void requireApiKey(EffectiveProviderConfig config) {
+        if (config.mode() == ProviderMode.LOCAL) {
+            return;
+        }
+        if (config.apiKey() == null || config.apiKey().isBlank()) {
+            throw new AiProviderException("API key is not configured", false);
         }
     }
 }

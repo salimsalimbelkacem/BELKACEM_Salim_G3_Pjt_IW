@@ -18,6 +18,8 @@ import { Course, Difficulty, GenerateQuizResponse, GenerationJob, QuizSummary, d
 import { NotificationService } from '../../core/notifications/notification.service';
 import { formatFileSize } from '../../shared/format';
 import { JobStatusComponent } from '../../shared/job-status.component';
+import { AiSettingsService } from '../../core/api/ai-settings.service';
+import { providerModeLabel } from '../../core/api/api.models';
 
 @Component({
   selector: 'app-teacher-course-detail',
@@ -45,6 +47,7 @@ export class TeacherCourseDetailComponent {
   private readonly quizApi = inject(QuizApiService);
   private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly aiSettings = inject(AiSettingsService);
 
   readonly loading = signal(true);
   readonly generating = signal(false);
@@ -54,6 +57,7 @@ export class TeacherCourseDetailComponent {
   readonly currentJob = signal<GenerationJob | null>(null);
   readonly lastGeneration = signal<GenerateQuizResponse | null>(null);
   readonly jobError = signal<string | null>(null);
+  readonly engineLabel = signal<string | null>(null);
 
   readonly difficultyLabel = difficultyLabel;
   readonly statusLabel = statusLabel;
@@ -77,6 +81,7 @@ export class TeacherCourseDetailComponent {
       if (id) {
         this.courseId = id;
         this.load();
+        this.loadEngineLabel();
       }
     });
   }
@@ -98,6 +103,17 @@ export class TeacherCourseDetailComponent {
           this.loading.set(false);
           this.error.set(this.notifications.messageFrom(error, 'Impossible de charger ce cours.'));
         },
+      });
+  }
+
+  loadEngineLabel(): void {
+    this.aiSettings
+      .getSettings()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (settings) =>
+          this.engineLabel.set(`${providerModeLabel(settings.mode)} — ${settings.model}`),
+        error: () => undefined,
       });
   }
 

@@ -1,0 +1,27 @@
+meta {
+  name: Test current provider connection
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/ai/settings/test
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("test returns an ok flag (never throws)", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property("ok");
+  });
+}

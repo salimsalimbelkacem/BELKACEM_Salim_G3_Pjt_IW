@@ -56,7 +56,14 @@ Comptes de test (créés si `SEED_ENABLED=true`) :
 | Enseignant | `teacher1@revisia.local` | `Teacher123!` |
 | Étudiant | `student1@revisia.local` | `Student123!` |
 
-Le fournisseur IA par défaut est Ollama en local (`AI_PROVIDER=local`, modèle `qwen2.5:3b-instruct`). Sans modèle local, définir `AI_PROVIDER=mock` pour une génération déterministe hors ligne, ou `openai` avec une clé `OPENAI_API_KEY`.
+Le fournisseur IA par défaut est Ollama en local (`AI_PROVIDER=local`, modèle `qwen2.5:3b-instruct`). Les modèles sont téléchargés par les opérateurs du service dans le volume Ollama (les enseignants ne peuvent pas télécharger depuis l'interface) :
+
+```bash
+docker compose exec ollama ollama pull qwen2.5:3b-instruct
+docker compose exec ollama ollama list
+```
+
+Dans l'application, l'enseignant choisit son moteur dans **Moteur IA** (`/teacher/settings`) : modèle local déjà téléchargé (sélection), fournisseur cloud avec sa propre clé API (chiffrée côté serveur, jamais réaffichée), ou mock hors-ligne. Sans modèle local, définir `AI_PROVIDER=mock` pour une génération déterministe hors ligne, ou `openai` avec une clé `OPENAI_API_KEY`.
 
 ## Développement
 
@@ -69,9 +76,11 @@ cd frontend/revisia-frontend && npm install && npm start   # proxy vers la gatew
 cd frontend/revisia-frontend && npm test
 ```
 
+Tests : 80 tests backend (`mvn test`) et 15 tests frontend (`npm test`), plus la collection E2E Bruno dans `docs/e2e/`.
+
 ## Variables d’environnement principales
 
-Voir `.env.example` : `JWT_SECRET`, `JWT_EXPIRATION`, `INTERNAL_SECRET`, `AI_PROVIDER`, `AI_MODEL`, `OPENAI_API_KEY`, `AI_FALLBACK_TO_MOCK`, `SEED_ENABLED`.
+Voir `.env.example` : `JWT_SECRET`, `JWT_EXPIRATION`, `INTERNAL_SECRET`, `AI_PROVIDER`, `AI_MODEL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `AI_SETTINGS_SECRET`, `AI_FALLBACK_TO_MOCK`, `SEED_ENABLED`.
 
 ## Structure
 

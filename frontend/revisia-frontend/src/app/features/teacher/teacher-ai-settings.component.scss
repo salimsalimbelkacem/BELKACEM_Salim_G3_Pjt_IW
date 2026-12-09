@@ -1,0 +1,85 @@
+.current-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+}
+
+.current-box .mat-icon {
+  color: var(--accent);
+}
+
+.current-box p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.panel {
+  border-radius: var(--radius-card);
+}
+
+.mode-group {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.mode-option {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-subtle);
+}
+
+.mode-text {
+  display: grid;
+  gap: 2px;
+}
+
+.panel-note {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.test-box {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-subtle);
+}
+
+.test-box.ok {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.test-box.failed {
+  border-color: var(--error);
+  background: var(--error-soft);
+}
+
+.test-box p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.test-box .mat-icon {
+  margin-top: 2px;
+}
+
+.test-box.ok .mat-icon {
+  color: var(--success);
+}
+
+.test-box.failed .mat-icon {
+  color: var(--error);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+}

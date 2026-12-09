@@ -216,6 +216,25 @@ services:
     networks:
       - revisia-net
 
+  ollama:
+    image: ollama/ollama:latest
+    restart: on-failure
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: 10m
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - revisia-net
+
   ai-service:
     build:
       context: ./backend
@@ -234,6 +253,8 @@ services:
         condition: service_healthy
       attempt-service:
         condition: service_healthy
+      ollama:
+        condition: service_started
     environment:
       CONFIG_SERVER_URL: http://config-service:8888
       EUREKA_URL: http://discovery-service:8761/eureka/
@@ -247,10 +268,13 @@ services:
       RABBITMQ_USERNAME: revisia
       RABBITMQ_PASSWORD: revisia
       INTERNAL_SECRET: ${INTERNAL_SECRET:-change-me-revisia-internal-secret}
-      AI_PROVIDER: ${AI_PROVIDER:-openai}
+      AI_PROVIDER: ${AI_PROVIDER:-local}
       AI_FALLBACK_TO_MOCK: ${AI_FALLBACK_TO_MOCK:-true}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_MODEL: ${AI_MODEL:-qwen2.5:3b-instruct}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://ollama:11434/v1}
+      AI_LOCAL_MAX_COURSE_CHARS: ${AI_LOCAL_MAX_COURSE_CHARS:-16000}
+      AI_SETTINGS_SECRET: ${AI_SETTINGS_SECRET:-}
       AI_GRPC_ENABLED: ${AI_GRPC_ENABLED:-true}
       AI_GRPC_PORT: 9090
     healthcheck:
@@ -321,3 +345,4 @@ volumes:
   postgres-data:
   rabbitmq-data:
   course-storage:
+  ollama-data:

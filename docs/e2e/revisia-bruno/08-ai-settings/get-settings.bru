@@ -1,0 +1,23 @@
+meta {
+  name: Get AI provider settings (teacher)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/ai/settings
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{teacherToken}}
+}
+
+tests {
+  test("teacher reads masked settings", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().mode).to.be.a("string");
+    expect(res.getBody().hasApiKey).to.be.a("boolean");
+  });
+}
