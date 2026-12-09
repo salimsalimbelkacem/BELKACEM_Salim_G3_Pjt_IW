@@ -116,6 +116,60 @@
   --mat-outlined-text-field-container-shape: var(--radius-control);
   --mat-card-outlined-container-shape: var(--radius-card);
   --mat-card-elevated-container-shape: var(--radius-card);
+
+  /* Remaining Material system tokens (fixed/inverse/surface variants) */
+  --mat-sys-primary-fixed: #dcebe2;
+  --mat-sys-primary-fixed-dim: #b9d2c4;
+  --mat-sys-on-primary-fixed: #1b1a17;
+  --mat-sys-on-primary-fixed-variant: #264d42;
+  --mat-sys-secondary-fixed: #e4ebf4;
+  --mat-sys-secondary-fixed-dim: #c3d2e8;
+  --mat-sys-on-secondary-fixed: #1b1a17;
+  --mat-sys-on-secondary-fixed-variant: #2b4f7a;
+  --mat-sys-tertiary-fixed: #f7ecd4;
+  --mat-sys-tertiary-fixed-dim: #ecd9ae;
+  --mat-sys-on-tertiary-fixed: #1b1a17;
+  --mat-sys-on-tertiary-fixed-variant: #8a5a12;
+  --mat-sys-inverse-surface: var(--text-primary);
+  --mat-sys-inverse-on-surface: var(--bg-base);
+  --mat-sys-inverse-primary: #8fc4b2;
+  --mat-sys-surface-bright: var(--bg-surface);
+  --mat-sys-surface-dim: var(--bg-subtle);
+  --mat-sys-surface-tint: var(--accent);
+  --mat-sys-scrim: #1b1a17;
+  --mat-sys-shadow: #000000;
+  /* Corner scale capped to the spec radii */
+  --mat-sys-corner-extra-large: 12px;
+  --mat-sys-corner-extra-large-top: 12px 12px 0 0;
+  --mat-sys-corner-extra-small: 4px;
+  --mat-sys-corner-extra-small-top: 4px 4px 0 0;
+  --mat-sys-corner-full: 999px;
+  --mat-sys-corner-large: 12px;
+  --mat-sys-corner-large-end: 0 12px 12px 0;
+  --mat-sys-corner-large-start: 12px 0 0 12px;
+  --mat-sys-corner-large-top: 12px 12px 0 0;
+  --mat-sys-corner-medium: 8px;
+  --mat-sys-corner-none: 0;
+  --mat-sys-corner-small: 8px;
+  /* Typography shorthands: swap Roboto for the chosen faces */
+  --mat-sys-body-large: 400 1rem / 1.5rem var(--font-ui);
+  --mat-sys-body-medium: 400 0.875rem / 1.25rem var(--font-ui);
+  --mat-sys-body-small: 400 0.75rem / 1rem var(--font-ui);
+  --mat-sys-label-large: 500 0.875rem / 1.25rem var(--font-ui);
+  --mat-sys-label-large-weight-prominent: 700;
+  --mat-sys-label-medium: 500 0.75rem / 1rem var(--font-ui);
+  --mat-sys-label-medium-weight-prominent: 700;
+  --mat-sys-label-small: 500 0.688rem / 1rem var(--font-ui);
+  --mat-sys-label-small-weight-prominent: 700;
+  --mat-sys-title-large: 400 1.375rem / 1.75rem var(--font-display);
+  --mat-sys-title-medium: 500 1rem / 1.5rem var(--font-ui);
+  --mat-sys-title-small: 500 0.875rem / 1.25rem var(--font-ui);
+  --mat-sys-headline-large: 400 2rem / 2.5rem var(--font-display);
+  --mat-sys-headline-medium: 400 1.75rem / 2.25rem var(--font-display);
+  --mat-sys-headline-small: 400 1.5rem / 2rem var(--font-display);
+  --mat-sys-display-large: 400 3.562rem / 4rem var(--font-display);
+  --mat-sys-display-medium: 400 2.812rem / 3.25rem var(--font-display);
+  --mat-sys-display-small: 400 2.25rem / 2.75rem var(--font-display);
 }
 
 [data-theme='dark'] {
@@ -180,6 +234,13 @@
   --mat-sys-surface-container-highest: var(--bg-elevated);
   --mat-sys-outline: var(--border-strong);
   --mat-sys-outline-variant: var(--border);
+
+  --mat-sys-inverse-surface: var(--text-primary);
+  --mat-sys-inverse-on-surface: var(--bg-base);
+  --mat-sys-inverse-primary: #2f5d50;
+  --mat-sys-surface-bright: var(--bg-elevated);
+  --mat-sys-surface-dim: var(--bg-base);
+  --mat-sys-surface-tint: var(--accent);
 }
 
 *,
@@ -196,6 +257,7 @@ html {
 body {
   min-height: 100%;
   margin: 0;
+  overflow-x: hidden;
   color: var(--text-primary);
   background: var(--bg-base);
   font-family: var(--font-ui);
@@ -300,11 +362,22 @@ a {
 }
 
 .cards-grid {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
 }
 
 .stat-grid {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .muted {
@@ -392,14 +465,11 @@ a {
   line-height: 1.55;
 }
 
-.success-snackbar {
-  --mdc-snackbar-container-color: var(--success);
-  --mdc-snackbar-supporting-text-color: #ffffff;
-}
-
-.error-snackbar {
-  --mdc-snackbar-container-color: var(--error);
-  --mdc-snackbar-supporting-text-color: #ffffff;
+.mat-mdc-snack-bar-surface {
+  --mdc-snackbar-container-color: var(--bg-elevated);
+  --mdc-snackbar-supporting-text-color: var(--text-primary);
+  --mat-snack-bar-button-color: var(--accent);
+  border: 1px solid var(--border);
 }
 
 .loading-block {

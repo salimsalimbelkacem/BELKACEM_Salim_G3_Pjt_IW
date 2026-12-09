@@ -45,7 +45,7 @@
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  background: #f8fbff;
+  background: var(--bg-subtle);
 }
 
 .count-label {
@@ -61,7 +61,7 @@
   height: 42px;
   place-items: center;
   border-radius: 50%;
-  color: #fff;
+  color: var(--accent-contrast);
   background: var(--accent);
   font-size: 1.05rem;
 }
@@ -84,7 +84,7 @@
   margin-top: 20px;
   padding: 16px;
   border-radius: var(--radius-card);
-  color: #046b5d;
+  color: var(--success);
   background: var(--success-soft);
 }
 
@@ -121,8 +121,8 @@
 }
 
 .quiz-row:hover {
-  border-color: #b9d1e8;
-  background: #f8fbff;
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
 }
 
 .quiz-main {

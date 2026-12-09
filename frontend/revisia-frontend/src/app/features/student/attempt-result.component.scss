@@ -25,7 +25,7 @@
   height: 138px;
   place-content: center;
   border-radius: 50%;
-  background: #fff;
+  background: var(--bg-surface);
   text-align: center;
 }
 
@@ -50,7 +50,7 @@
   gap: 4px;
   padding: 18px;
   border-radius: var(--radius-card);
-  background: #f8fbff;
+  background: var(--bg-subtle);
 }
 
 .summary-stats strong {
@@ -97,7 +97,7 @@
 }
 
 .answer-status.success {
-  color: #046b5d;
+  color: var(--success);
   background: var(--success-soft);
 }
 
@@ -122,7 +122,7 @@
   gap: 5px;
   padding: 14px;
   border-radius: var(--radius-card);
-  background: #f8fbff;
+  background: var(--bg-subtle);
 }
 
 .correction span {

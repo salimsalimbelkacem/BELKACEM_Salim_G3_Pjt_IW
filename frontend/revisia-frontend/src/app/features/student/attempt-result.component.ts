@@ -45,8 +45,8 @@ export class AttemptResultComponent {
   readonly score = computed(() => this.attempt()?.score ?? 0);
   readonly scoreRingStyle = computed(() => {
     const score = Math.max(0, Math.min(100, this.score()));
-    const color = score >= 70 ? '#0f9d8a' : score >= 50 ? '#e5a100' : '#d92d20';
-    return `conic-gradient(${color} ${score}%, #e6eef6 0)`;
+    const color = score >= 70 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--error)';
+    return `conic-gradient(${color} ${score}%, var(--border) 0)`;
   });
 
   constructor() {

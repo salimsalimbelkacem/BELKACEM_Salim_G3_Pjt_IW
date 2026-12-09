@@ -66,7 +66,7 @@ import { NotificationService } from '../core/notifications/notification.service'
     .stream-card {
       margin-top: 14px;
       border-radius: var(--radius-card);
-      background: #f8fbff;
+      background: var(--bg-subtle);
     }
 
     .title-line {

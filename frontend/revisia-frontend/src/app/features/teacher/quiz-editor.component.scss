@@ -65,7 +65,7 @@
   height: 34px;
   place-items: center;
   border-radius: 50%;
-  color: #fff;
+  color: var(--accent-contrast);
   background: var(--accent);
   font-weight: 800;
 }
@@ -77,8 +77,8 @@
 .explanation {
   padding: 13px 14px;
   border-radius: var(--radius-card);
-  color: #344054;
-  background: #f8fbff;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
   line-height: 1.6;
 }
 
@@ -102,12 +102,12 @@
 }
 
 .answer.correct {
-  border-color: #b7e5db;
+  border-color: var(--success);
   background: var(--success-soft);
 }
 
 .answer.correct .mat-icon {
-  color: #046b5d;
+  color: var(--success);
 }
 
 .answer span:not(.pill) {

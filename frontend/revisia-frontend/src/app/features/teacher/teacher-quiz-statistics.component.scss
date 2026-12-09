@@ -69,7 +69,7 @@
   flex: 1;
   min-width: 10px;
   border-radius: var(--radius-control) 8px 0 0;
-  background: #b9c9dc;
+  background: var(--border-strong);
 }
 
 .score-bar.good {
@@ -77,11 +77,11 @@
 }
 
 .score-bar.average {
-  background: #e5a100;
+  background: var(--warning);
 }
 
 .score-bar.low {
-  background: #d92d20;
+  background: var(--error);
 }
 
 .chart-legend {
@@ -106,19 +106,19 @@
 }
 
 .chart-legend .average {
-  background: #e5a100;
+  background: var(--warning);
 }
 
 .chart-legend .low {
-  background: #d92d20;
+  background: var(--error);
 }
 
 strong.good {
-  color: #046b5d;
+  color: var(--success);
 }
 
 strong.average {
-  color: #93370d;
+  color: var(--warning);
 }
 
 strong.low {
