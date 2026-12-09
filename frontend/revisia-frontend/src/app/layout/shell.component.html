@@ -39,9 +39,9 @@
       }
       <span class="spacer"></span>
       <button mat-button type="button" [matMenuTriggerFor]="userMenu" class="user-button">
-        <mat-icon class="user-role-icon" aria-hidden="true">{{ roleIcon() }}</mat-icon>
         <span class="user-name hide-sm">{{ displayName() }}</span>
         <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+        <mat-icon class="user-role-icon" aria-hidden="true">{{ roleIcon() }}</mat-icon>
       </button>
       <mat-menu #userMenu="matMenu">
         <div class="menu-user">
@@ -49,27 +49,38 @@
           <span>{{ user()?.email }}</span>
           <span>{{ roleLabel() }}</span>
         </div>
-        <button mat-menu-item type="button" (click)="setTheme('light')">
-          <mat-icon aria-hidden="true">light_mode</mat-icon>
-          <span>Thème clair</span>
-          @if (isThemeActive('light')) {
-            <mat-icon aria-hidden="true" class="menu-check">check</mat-icon>
-          }
-        </button>
-        <button mat-menu-item type="button" (click)="setTheme('system')">
-          <mat-icon aria-hidden="true">brightness_auto</mat-icon>
-          <span>Thème système</span>
-          @if (isThemeActive('system')) {
-            <mat-icon aria-hidden="true" class="menu-check">check</mat-icon>
-          }
-        </button>
-        <button mat-menu-item type="button" (click)="setTheme('dark')">
-          <mat-icon aria-hidden="true">dark_mode</mat-icon>
-          <span>Thème sombre</span>
-          @if (isThemeActive('dark')) {
-            <mat-icon aria-hidden="true" class="menu-check">check</mat-icon>
-          }
-        </button>
+        <div class="theme-choices" role="group" aria-label="Choisir le thème">
+          <button
+            type="button"
+            class="theme-choice"
+            [class.active]="isThemeActive('light')"
+            [attr.aria-pressed]="isThemeActive('light')"
+            (click)="setTheme('light')"
+          >
+            <mat-icon aria-hidden="true">light_mode</mat-icon>
+            <span>Clair</span>
+          </button>
+          <button
+            type="button"
+            class="theme-choice"
+            [class.active]="isThemeActive('system')"
+            [attr.aria-pressed]="isThemeActive('system')"
+            (click)="setTheme('system')"
+          >
+            <mat-icon aria-hidden="true">brightness_auto</mat-icon>
+            <span>Système</span>
+          </button>
+          <button
+            type="button"
+            class="theme-choice"
+            [class.active]="isThemeActive('dark')"
+            [attr.aria-pressed]="isThemeActive('dark')"
+            (click)="setTheme('dark')"
+          >
+            <mat-icon aria-hidden="true">dark_mode</mat-icon>
+            <span>Sombre</span>
+          </button>
+        </div>
         <mat-divider></mat-divider>
         <button mat-menu-item type="button" (click)="logout()">
           <mat-icon aria-hidden="true">logout</mat-icon>

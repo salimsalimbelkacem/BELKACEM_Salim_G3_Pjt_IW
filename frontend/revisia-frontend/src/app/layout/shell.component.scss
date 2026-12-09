@@ -113,8 +113,45 @@
 }
 
 .user-role-icon {
-  margin-right: var(--space-1);
+  width: 30px;
+  height: 30px;
+  margin-left: var(--space-2);
   color: var(--accent);
+  font-size: 30px;
+}
+
+.theme-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+
+.theme-choice {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  font: inherit;
+  font-size: var(--font-size-13);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-choice .mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.theme-choice.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .menu-user {
@@ -128,11 +165,6 @@
 .menu-user span {
   color: var(--text-secondary);
   font-size: var(--font-size-13);
-}
-
-.menu-check {
-  margin-left: auto;
-  color: var(--accent);
 }
 
 .breadcrumb-bar {
