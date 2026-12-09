@@ -1,0 +1,38 @@
+meta {
+  name: Generate quiz (RabbitMQ or gRPC fallback)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/courses/{{courseId}}/generate-quiz
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:json {
+  {
+    "difficulty": "MEDIUM",
+    "questionCount": 5
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  bru.setVar("jobId", body.jobId);
+  bru.setVar("generatedQuizId", body.quizId);
+  bru.setVar("generationStatus", body.status);
+}
+
+tests {
+  test("generation accepted", function() {
+    expect(res.getStatus()).to.equal(202);
+    expect(res.getBody().jobId).to.be.a("string");
+    expect(res.getBody().status).to.be.oneOf(["PENDING", "COMPLETED"]);
+  });
+}

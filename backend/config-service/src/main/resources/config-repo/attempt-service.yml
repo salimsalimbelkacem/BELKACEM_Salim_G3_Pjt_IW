@@ -1,0 +1,37 @@
+server:
+  port: 8084
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:revisia}?currentSchema=attempt
+  jpa:
+    properties:
+      hibernate:
+        default_schema: attempt
+  flyway:
+    schemas: attempt
+    default-schema: attempt
+    create-schemas: true
+    locations: classpath:db/migration
+  graphql:
+    path: /graphql/attempts
+    graphiql:
+      enabled: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  internal:
+    secret: ${INTERNAL_SECRET:change-me-revisia-internal-secret}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.flywaydb: INFO
+    org.springframework.graphql: INFO

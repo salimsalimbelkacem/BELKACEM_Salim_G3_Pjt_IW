@@ -1,0 +1,35 @@
+meta {
+  name: Publish quiz
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/quizzes/{{quizId}}/publish
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:json {
+  {}
+}
+
+script:post-response {
+  bru.setVar("publishedQuizId", bru.getVar("quizId"));
+}
+
+tests {
+  test("quiz published or still generating", function() {
+    // With RabbitMQ the publish may race generation; with the gRPC fallback it is already COMPLETED.
+    // Accept PUBLISHED here and rely on the GraphQL published-detail request to prove visibility when ready.
+    expect(res.getStatus()).to.be.oneOf([200, 409]);
+    if (res.getStatus() === 200) {
+      expect(res.getBody().status).to.equal("PUBLISHED");
+    }
+  });
+}

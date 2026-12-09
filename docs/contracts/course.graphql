@@ -1,0 +1,24 @@
+type Course {
+    id: ID!
+    ownerId: ID!
+    title: String!
+    description: String
+    originalFilename: String!
+    fileSize: Int!
+    pageCount: Int!
+    createdAt: String!
+}
+
+type CoursePage {
+    content: [Course!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+}
+
+type Query {
+    myCourses(page: Int = 0, size: Int = 20): CoursePage!
+    courses(page: Int = 0, size: Int = 20, search: String): CoursePage!
+    course(id: ID!): Course
+}

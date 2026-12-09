@@ -1,0 +1,258 @@
+openapi: 3.0.1
+info:
+  title: RevisIA Attempt API
+  description: "Attempt submission, scoring, student history, teacher statistics and\
+    \ internal explanation context."
+  version: 1.0.0
+servers:
+- url: http://localhost:8084
+  description: Generated server url
+paths:
+  /api/attempts:
+    post:
+      tags:
+      - Attempts
+      summary: Submit a quiz attempt and receive the immediate scored result
+      operationId: submit
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttemptSubmissionRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AttemptDetailResponse"
+  /internal/attempts/{attemptId}/questions/{questionId}/context:
+    get:
+      tags:
+      - Internal attempts
+      summary: Get the failed-question context for an AI explanation request
+      operationId: explanationContext
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: questionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: studentId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ExplanationContextResponse"
+  /api/attempts/{attemptId}:
+    get:
+      tags:
+      - Attempts
+      summary: Get an attempt owned by the student or by the quiz teacher
+      operationId: findAttempt
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AttemptDetailResponse"
+  /api/attempts/quizzes/{quizId}/statistics:
+    get:
+      tags:
+      - Attempts
+      summary: "Get attempt count, average score and most failed questions for a quiz"
+      operationId: statistics
+      parameters:
+      - name: quizId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/QuizStatisticsResponse"
+components:
+  schemas:
+    AttemptAnswerRequest:
+      required:
+      - answerId
+      - questionId
+      type: object
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        answerId:
+          type: string
+          format: uuid
+    AttemptSubmissionRequest:
+      required:
+      - answers
+      - quizId
+      type: object
+      properties:
+        quizId:
+          type: string
+          format: uuid
+        answers:
+          maxItems: 20
+          minItems: 0
+          type: array
+          items:
+            $ref: "#/components/schemas/AttemptAnswerRequest"
+    AttemptAnswerResponse:
+      type: object
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        prompt:
+          type: string
+        position:
+          type: integer
+          format: int32
+        selectedAnswerId:
+          type: string
+          format: uuid
+        selectedAnswerText:
+          type: string
+        correctAnswerId:
+          type: string
+          format: uuid
+        correctAnswerText:
+          type: string
+        explanation:
+          type: string
+        correct:
+          type: boolean
+    AttemptDetailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        quizId:
+          type: string
+          format: uuid
+        courseId:
+          type: string
+          format: uuid
+        quizOwnerId:
+          type: string
+          format: uuid
+        studentId:
+          type: string
+          format: uuid
+        quizTitle:
+          type: string
+        totalQuestions:
+          type: integer
+          format: int32
+        correctAnswers:
+          type: integer
+          format: int32
+        score:
+          type: number
+        submittedAt:
+          type: string
+          format: date-time
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttemptAnswerResponse"
+    ExplanationContextResponse:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        quizId:
+          type: string
+          format: uuid
+        courseId:
+          type: string
+          format: uuid
+        studentId:
+          type: string
+          format: uuid
+        quizTitle:
+          type: string
+        questionId:
+          type: string
+          format: uuid
+        prompt:
+          type: string
+        selectedAnswerText:
+          type: string
+        correctAnswerText:
+          type: string
+        explanation:
+          type: string
+        correct:
+          type: boolean
+    FailedQuestionResponse:
+      type: object
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        prompt:
+          type: string
+        failureCount:
+          type: integer
+          format: int64
+        failureRate:
+          type: number
+    QuizStatisticsResponse:
+      type: object
+      properties:
+        quizId:
+          type: string
+          format: uuid
+        quizTitle:
+          type: string
+        attemptCount:
+          type: integer
+          format: int64
+        studentCount:
+          type: integer
+          format: int64
+        averageScore:
+          type: number
+        mostFailedQuestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/FailedQuestionResponse"
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

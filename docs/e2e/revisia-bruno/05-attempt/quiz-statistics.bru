@@ -1,0 +1,23 @@
+meta {
+  name: Teacher quiz statistics (REST)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/attempts/quizzes/{{seedQuizId}}/statistics
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{teacherToken}}
+}
+
+tests {
+  test("owner reads statistics", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().attemptCount).to.be.a("number");
+    expect(res.getBody().mostFailedQuestions).to.be.an("array");
+  });
+}

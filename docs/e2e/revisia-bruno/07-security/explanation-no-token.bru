@@ -1,0 +1,21 @@
+meta {
+  name: Explanation without token is rejected
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/ai/attempts/{{attemptId}}/questions/{{seedFailedQuestionId}}/explanation
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: text/event-stream
+}
+
+tests {
+  test("missing token gives 401", function() {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

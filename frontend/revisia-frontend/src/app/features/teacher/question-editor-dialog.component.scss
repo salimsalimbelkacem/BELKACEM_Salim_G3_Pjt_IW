@@ -1,0 +1,30 @@
+.dialog-form {
+  min-width: min(680px, calc(100vw - 48px));
+}
+
+.answers-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.answers-head div {
+  display: grid;
+  gap: 2px;
+}
+
+.answers-list {
+  display: grid;
+  gap: 10px;
+}
+
+.answer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.answer-field {
+  flex: 1;
+}

@@ -1,0 +1,34 @@
+meta {
+  name: Update first generated question
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/quizzes/{{quizId}}/questions/{{generatedQuestionId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:json {
+  {
+    "prompt": "À quoi sert un routeur ?",
+    "explanation": "Un routeur choisit le chemin des paquets entre réseaux.",
+    "answers": [
+      { "text": "Orienter les paquets entre réseaux", "correct": true },
+      { "text": "Compiler le code Java", "correct": false },
+      { "text": "Imprimer des documents", "correct": false }
+    ]
+  }
+}
+
+tests {
+  test("question updated", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

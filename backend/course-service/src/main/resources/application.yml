@@ -1,0 +1,40 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: course-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  cloud:
+    config:
+      fail-fast: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  internal:
+    secret: ${INTERNAL_SECRET:change-me-revisia-internal-secret}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+  course:
+    storage-root: ${COURSE_STORAGE_ROOT:./data/courses}
+    max-file-size: 10MB
+    max-pages: 100
+    max-extracted-characters: 200000
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{correlationId:-}]"
+  level:
+    root: INFO
+    com.revisia: INFO

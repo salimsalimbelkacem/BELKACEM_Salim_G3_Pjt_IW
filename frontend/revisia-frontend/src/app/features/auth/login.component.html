@@ -1,0 +1,86 @@
+<section class="auth-page">
+  <div class="auth-visual" aria-hidden="true">
+    <img src="/assets/revisia-hero.svg" alt="" />
+    <div class="visual-copy">
+      <span class="pill success">PDF → quiz → révision</span>
+      <h1>L’IA propose.<br />Vous validez.</h1>
+      <p>Importez un cours, générez un brouillon, corrigez-le, publiez-le. Vos étudiants révisent ensuite avec des explications instantanées.</p>
+    </div>
+  </div>
+
+  <mat-card class="auth-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Bon retour</mat-card-title>
+      <mat-card-subtitle>Connectez-vous à RévisIA</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form-stack" novalidate>
+        @if (error()) {
+          <div class="error-box" role="alert">{{ error() }}</div>
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>Adresse e-mail</mat-label>
+          <mat-icon matPrefix>mail</mat-icon>
+          <input matInput type="email" formControlName="email" autocomplete="email" placeholder="vous@revisia.local" />
+          @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+            <mat-error>L’e-mail est requis.</mat-error>
+          } @else if (form.controls.email.hasError('email') && form.controls.email.touched) {
+            <mat-error>Adresse e-mail invalide.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mot de passe</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="togglePassword()"
+            [attr.aria-label]="hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+            <mat-error>Le mot de passe est requis.</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit" [disabled]="submitting() || form.invalid">
+          @if (submitting()) {
+            <mat-spinner diameter="18" />
+          } @else {
+            <mat-icon>login</mat-icon>
+          }
+          Se connecter
+        </button>
+      </form>
+
+      <div class="demo-box">
+        <p>Comptes de démonstration seedés</p>
+        <div class="toolbar-row">
+          <button mat-stroked-button type="button" (click)="fillTeacherDemo()">
+            <mat-icon>school</mat-icon>
+            Enseignant
+          </button>
+          <button mat-stroked-button type="button" (click)="fillStudentDemo()">
+            <mat-icon>person</mat-icon>
+            Étudiant
+          </button>
+        </div>
+      </div>
+
+      <p class="auth-switch">
+        Pas encore de compte étudiant ?
+        <a routerLink="/register">Créer un compte</a>
+      </p>
+    </mat-card-content>
+  </mat-card>
+</section>

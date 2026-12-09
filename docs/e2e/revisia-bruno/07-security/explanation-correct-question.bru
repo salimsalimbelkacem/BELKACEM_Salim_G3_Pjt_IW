@@ -1,0 +1,22 @@
+meta {
+  name: Explanation for a correct question conflicts
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/ai/attempts/{{attemptId}}/questions/{{seedCorrectQuestionId}}/explanation
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{studentToken}}
+  Accept: text/event-stream
+}
+
+tests {
+  test("correct question gives 409", function() {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

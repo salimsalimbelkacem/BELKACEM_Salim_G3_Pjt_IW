@@ -1,0 +1,35 @@
+meta {
+  name: Register student
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{e2eEmail}}",
+    "password": "Student123!",
+    "firstName": "E2E",
+    "lastName": "Student"
+  }
+}
+
+vars:pre-request {
+  bru.setVar("e2eEmail", "e2e" + Date.now() + "@revisia.local");
+}
+
+tests {
+  test("student registered", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().role).to.equal("STUDENT");
+  });
+}

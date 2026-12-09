@@ -1,0 +1,34 @@
+meta {
+  name: Add question to draft
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/quizzes/{{quizId}}/questions
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:json {
+  {
+    "prompt": "Que garantit le protocole TCP ?",
+    "explanation": "TCP acquitte les segments et retransmet ceux qui sont perdus.",
+    "answers": [
+      { "text": "Une transmission fiable et ordonnée", "correct": true },
+      { "text": "Aucune garantie de livraison", "correct": false }
+    ]
+  }
+}
+
+tests {
+  test("question appended to the draft", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().questionCount).to.be.a("number");
+  });
+}

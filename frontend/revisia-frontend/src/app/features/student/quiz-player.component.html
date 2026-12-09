@@ -1,0 +1,88 @@
+<section class="page player-page">
+  <a mat-button routerLink="/student/catalog">
+    <mat-icon>arrow_back</mat-icon>
+    Catalogue
+  </a>
+
+  @if (loading()) {
+    <div class="loading-block"><mat-spinner diameter="44" /></div>
+  } @else if (error() && !quiz()) {
+    <div class="error-box" role="alert">{{ error() }}</div>
+  } @else if (quiz()) {
+    <header class="page-header player-header">
+      <div>
+        <div class="toolbar-row" style="margin-bottom: 10px">
+          <span class="pill published">Publié</span>
+          <span class="pill neutral">{{ difficultyLabel(quiz()!.difficulty) }}</span>
+          <span class="pill neutral">{{ quiz()!.questions.length }} questions</span>
+        </div>
+        <h1 class="page-title">{{ quiz()!.title }}</h1>
+        <p class="page-subtitle">{{ quiz()!.description || 'Répondez à chaque question, puis soumettez votre tentative.' }}</p>
+      </div>
+    </header>
+
+    @if (error()) {
+      <div class="error-box" role="alert">{{ error() }}</div>
+    }
+
+    <div class="player-grid">
+      <div class="questions">
+        @for (question of quiz()!.questions; track question.id; let index = $index) {
+          <mat-card appearance="outlined" class="question-card">
+            <mat-card-header>
+              <mat-card-title>
+                <span class="question-number">{{ index + 1 }}</span>
+                <span>{{ question.prompt }}</span>
+              </mat-card-title>
+              @if (selectedAnswer(question.id)) {
+                <span class="pill success"><mat-icon>check</mat-icon>Répondu</span>
+              }
+            </mat-card-header>
+            <mat-card-content>
+              <mat-radio-group
+                class="answers"
+                [value]="selectedAnswer(question.id)"
+                (change)="selectAnswer(question.id, $event)"
+                [attr.aria-label]="'Question ' + (index + 1)"
+              >
+                @for (answer of question.answers; track answer.id) {
+                  <mat-radio-button class="answer-option" [value]="answer.id">
+                    <span>{{ answer.text }}</span>
+                  </mat-radio-button>
+                }
+              </mat-radio-group>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+
+      <aside class="summary-card surface-card">
+        <h2>Progression</h2>
+        <div class="progress-line">
+          <strong>{{ answeredCount() }} / {{ quiz()!.questions.length }}</strong>
+          <span>{{ progress() }}%</span>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="progress()" aria-label="Progression du quiz" />
+        <p class="muted">Répondez à toutes les questions pour soumettre. Le score est calculé immédiatement après l’envoi.</p>
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          (click)="submit()"
+          [disabled]="!canSubmit()"
+          class="submit-button"
+        >
+          @if (submitting()) {
+            <mat-spinner diameter="18" />
+          } @else {
+            <mat-icon>send</mat-icon>
+          }
+          Soumettre mes réponses
+        </button>
+        @if (!canSubmit()) {
+          <p class="muted small">Encore {{ quiz()!.questions.length - answeredCount() }} question(s) sans réponse.</p>
+        }
+      </aside>
+    </div>
+  }
+</section>

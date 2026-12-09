@@ -1,0 +1,139 @@
+<section class="page">
+  <a mat-button routerLink="/teacher/courses">
+    <mat-icon>arrow_back</mat-icon>
+    Tous mes cours
+  </a>
+
+  @if (loading()) {
+    <div class="loading-block"><mat-spinner diameter="44" /></div>
+  } @else if (error() && !course()) {
+    <div class="error-box" role="alert">{{ error() }}</div>
+  } @else if (course()) {
+    <header class="page-header course-header">
+      <div>
+        <p class="eyebrow">Cours PDF</p>
+        <h1 class="page-title">{{ course()!.title }}</h1>
+        <p class="page-subtitle">{{ course()!.description || 'Aucune description.' }}</p>
+        <div class="meta-line">
+          <span><mat-icon>picture_as_pdf</mat-icon>{{ course()!.originalFilename }}</span>
+          <span><mat-icon>auto_stories</mat-icon>{{ course()!.pageCount }} pages</span>
+          <span><mat-icon>data_object</mat-icon>{{ formatFileSize(course()!.fileSize) }}</span>
+          <span><mat-icon>calendar_today</mat-icon>{{ course()!.createdAt | date: 'd MMMM y' }}</span>
+        </div>
+      </div>
+      <img class="hero-thumb" src="/assets/revisia-hero.svg" alt="Illustration RévisIA" />
+    </header>
+
+    @if (error()) {
+      <div class="error-box" role="alert">{{ error() }}</div>
+    }
+
+    <div class="detail-grid">
+      <mat-card appearance="outlined" class="panel generate-panel">
+        <mat-card-header>
+          <mat-card-title>
+            <span class="title-line"><mat-icon>auto_awesome</mat-icon>Générer un quiz</span>
+          </mat-card-title>
+          <mat-card-subtitle>L’IA prépare un brouillon. Rien n’est visible par les étudiants avant votre publication.</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <form [formGroup]="form" (ngSubmit)="generate()" class="form-stack" novalidate>
+            <mat-form-field appearance="outline">
+              <mat-label>Difficulté</mat-label>
+              <mat-select formControlName="difficulty">
+                <mat-option value="EASY">Facile</mat-option>
+                <mat-option value="MEDIUM">Moyen</mat-option>
+                <mat-option value="HARD">Difficile</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="count-box">
+              <div class="count-label">
+                <span>Nombre de questions</span>
+                <strong>{{ selectedCount() }}</strong>
+              </div>
+              <mat-slider min="5" max="20" step="1" discrete>
+                <input matSliderThumb formControlName="questionCount" aria-label="Nombre de questions" />
+              </mat-slider>
+              <div class="count-scale"><span>5</span><span>20</span></div>
+              @if (form.controls.questionCount.hasError('required') && form.controls.questionCount.touched) {
+                <mat-error>Choisissez entre 5 et 20 questions.</mat-error>
+              }
+            </div>
+
+            <button mat-flat-button color="primary" type="submit" [disabled]="generating() || form.invalid">
+              @if (generating()) {
+                <mat-spinner diameter="18" />
+              } @else {
+                <mat-icon>bolt</mat-icon>
+              }
+              Lancer la génération
+            </button>
+          </form>
+
+          @if (currentJob()) {
+            <div class="job-box" role="status">
+              <div class="job-head">
+                <strong>Génération {{ statusLabel(currentJob()!.status) }}</strong>
+                <span class="pill" [class.pending]="currentJob()!.status === 'PENDING'" [class.success]="currentJob()!.status === 'COMPLETED'" [class.failed]="currentJob()!.status === 'FAILED'">
+                  {{ statusLabel(currentJob()!.status) }}
+                </span>
+              </div>
+              @if (currentJob()!.status === 'PENDING') {
+                <mat-progress-bar mode="indeterminate" />
+                <p class="muted">L’IA lit le cours et prépare les questions…</p>
+              }
+              @if (currentJob()!.error) {
+                <p class="muted">{{ currentJob()!.error }}</p>
+              }
+            </div>
+          }
+
+          @if (jobError()) {
+            <div class="error-box" role="alert">{{ jobError() }}</div>
+          }
+
+          @if (lastGeneration()?.status === 'COMPLETED') {
+            <div class="success-box">
+              <mat-icon>check_circle</mat-icon>
+              <div>
+                <strong>Brouillon prêt</strong>
+                <p>Relisez, corrigez puis publiez le quiz.</p>
+              </div>
+              <a mat-flat-button color="primary" [routerLink]="['/teacher/quizzes', lastGeneration()!.quizId]">Relire le brouillon</a>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="panel">
+        <mat-card-header>
+          <mat-card-title>Quiz de ce cours</mat-card-title>
+          <mat-card-subtitle>{{ quizzes().length }} quiz associé(s)</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (quizzes().length) {
+            <div class="quiz-list">
+              @for (quiz of quizzes(); track quiz.id) {
+                <a class="quiz-row" [routerLink]="['/teacher/quizzes', quiz.id]">
+                  <span class="quiz-main">
+                    <strong>{{ quiz.title }}</strong>
+                    <small>{{ difficultyLabel(quiz.difficulty) }} · {{ quiz.questionCount }} questions</small>
+                  </span>
+                  <span class="pill" [class.published]="quiz.status === 'PUBLISHED'" [class.draft]="quiz.status === 'DRAFT'">
+                    {{ statusLabel(quiz.status) }}
+                  </span>
+                </a>
+              }
+            </div>
+          } @else {
+            <div class="empty-mini">
+              <mat-icon>quiz</mat-icon>
+              <p class="muted">Aucun quiz pour ce cours. Lancez une génération pour créer le premier brouillon.</p>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</section>

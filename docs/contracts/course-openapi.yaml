@@ -1,0 +1,170 @@
+openapi: 3.0.1
+info:
+  title: RevisIA Course API
+  description: "PDF course upload, metadata, text extraction and internal course reads."
+  version: 1.0.0
+servers:
+- url: http://localhost:8082
+  description: Generated server url
+paths:
+  /api/courses:
+    post:
+      tags:
+      - Courses
+      summary: Upload a PDF course
+      operationId: upload
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              - title
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CourseResponse"
+      security:
+      - bearerAuth: []
+  /internal/courses/{id}/text:
+    get:
+      tags:
+      - Internal courses
+      summary: Get extracted course text for another service
+      operationId: text
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CourseTextResponse"
+  /internal/courses/{id}/metadata:
+    get:
+      tags:
+      - Internal courses
+      summary: Get course metadata for another service
+      operationId: metadata
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CourseMetadataResponse"
+  /api/courses/{id}:
+    get:
+      tags:
+      - Courses
+      summary: Get course metadata
+      operationId: get
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CourseResponse"
+      security:
+      - bearerAuth: []
+components:
+  schemas:
+    CourseResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        ownerId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        originalFilename:
+          type: string
+        fileSize:
+          type: integer
+          format: int64
+        pageCount:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+    CourseTextResponse:
+      type: object
+      properties:
+        courseId:
+          type: string
+          format: uuid
+        ownerId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        pageCount:
+          type: integer
+          format: int32
+        text:
+          type: string
+    CourseMetadataResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        ownerId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        originalFilename:
+          type: string
+        fileSize:
+          type: integer
+          format: int64
+        pageCount:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          format: date-time
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

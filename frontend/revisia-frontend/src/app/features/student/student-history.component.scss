@@ -1,0 +1,37 @@
+.attempt-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+}
+
+.attempt-card mat-card-content {
+  flex: 1;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.attempt-card h3 {
+  margin-bottom: 6px;
+}
+
+.score-track {
+  height: 10px;
+  margin-top: 18px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e6eef6;
+}
+
+.score-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--revisia-primary), var(--revisia-accent));
+  transition: width 0.4s ease;
+}

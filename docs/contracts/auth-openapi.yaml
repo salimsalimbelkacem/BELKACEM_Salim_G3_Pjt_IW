@@ -1,0 +1,183 @@
+openapi: 3.0.1
+info:
+  title: RevisIA Auth API
+  description: Registration, login, JWT issuance and internal user lookups.
+  version: 1.0.0
+servers:
+- url: http://localhost:8081
+  description: Generated server url
+paths:
+  /api/auth/register:
+    post:
+      tags:
+      - Authentication
+      summary: Register a student account
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+  /api/auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: Authenticate and obtain a JWT
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /internal/users:
+    get:
+      tags:
+      - Internal users
+      summary: List users, optionally filtered by role
+      operationId: listUsers
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - TEACHER
+          - STUDENT
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+  /internal/users/{id}:
+    get:
+      tags:
+      - Internal users
+      summary: Get a user by id
+      operationId: getUser
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+  /api/auth/me:
+    get:
+      tags:
+      - Authentication
+      summary: Get the authenticated user profile
+      operationId: me
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+      security:
+      - bearerAuth: []
+components:
+  schemas:
+    RegisterRequest:
+      required:
+      - email
+      - firstName
+      - lastName
+      - password
+      type: object
+      properties:
+        email:
+          maxLength: 255
+          minLength: 0
+          type: string
+        password:
+          maxLength: 72
+          minLength: 8
+          type: string
+        firstName:
+          maxLength: 100
+          minLength: 0
+          type: string
+        lastName:
+          maxLength: 100
+          minLength: 0
+          type: string
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum:
+          - TEACHER
+          - STUDENT
+        createdAt:
+          type: string
+          format: date-time
+    LoginRequest:
+      required:
+      - email
+      - password
+      type: object
+      properties:
+        email:
+          maxLength: 255
+          minLength: 0
+          type: string
+        password:
+          maxLength: 72
+          minLength: 0
+          type: string
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        tokenType:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+        user:
+          $ref: '#/components/schemas/UserResponse'
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

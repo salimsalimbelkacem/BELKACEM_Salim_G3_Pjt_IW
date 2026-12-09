@@ -1,0 +1,30 @@
+meta {
+  name: GraphQL my quizzes
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/graphql/quizzes
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:json {
+  {
+    "query": "query Mine($page: Int!, $size: Int!) { myQuizzes(page: $page, size: $size) { totalElements content { id title status questionCount } } }",
+    "variables": { "page": 0, "size": 5 }
+  }
+}
+
+tests {
+  test("teacher sees own quizzes", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.myQuizzes.totalElements).to.be.at.least(1);
+  });
+}

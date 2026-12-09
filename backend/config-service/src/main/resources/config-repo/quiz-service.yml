@@ -1,0 +1,58 @@
+server:
+  port: 8083
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:revisia}?currentSchema=quiz
+  jpa:
+    properties:
+      hibernate:
+        default_schema: quiz
+  flyway:
+    schemas: quiz
+    default-schema: quiz
+    create-schemas: true
+    locations: classpath:db/migration
+  graphql:
+    path: /graphql/quizzes
+    graphiql:
+      enabled: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:revisia}
+    password: ${RABBITMQ_PASSWORD:revisia}
+    listener:
+      simple:
+        default-requeue-rejected: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  internal:
+    secret: ${INTERNAL_SECRET:change-me-revisia-internal-secret}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+  rabbit:
+    listeners-enabled: ${RABBIT_LISTENERS_ENABLED:true}
+  websocket:
+    allowed-origins:
+      - http://localhost:4200
+      - http://127.0.0.1:4200
+  ai:
+    grpc:
+      enabled: ${AI_GRPC_ENABLED:true}
+      host: ${AI_GRPC_HOST:localhost}
+      port: ${AI_GRPC_PORT:9090}
+      deadline-seconds: ${AI_GRPC_DEADLINE_SECONDS:120}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.flywaydb: INFO
+    org.springframework.graphql: INFO
+    org.springframework.amqp: INFO

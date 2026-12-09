@@ -1,0 +1,74 @@
+<mat-sidenav-container class="shell-container">
+  <mat-sidenav
+    class="shell-sidenav"
+    [mode]="sidenavMode()"
+    [opened]="sidenavOpened()"
+    [fixedInViewport]="true"
+    fixedTopGap="0"
+  >
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <mat-icon>auto_stories</mat-icon>
+      </span>
+      <div>
+        <strong>RévisIA</strong>
+        <span>Apprendre, validé</span>
+      </div>
+    </div>
+
+    <mat-nav-list class="nav-list" aria-label="Navigation principale">
+      @for (item of navItems(); track item.path) {
+        <a mat-list-item [routerLink]="item.path" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+
+    <div class="sidenav-footer">
+      <p class="muted">L’IA propose.<br />L’enseignant décide.</p>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-content">
+    <mat-toolbar class="topbar">
+      @if (isSmall()) {
+        <button mat-icon-button type="button" (click)="toggleSidenav()" aria-label="Ouvrir la navigation">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="brand-compact" *ngIf="!isSmall()">Réviser avec RévisIA</span>
+      <span class="spacer"></span>
+      @if (isTeacher()) {
+        <span class="pill teacher hide-sm">
+          <mat-icon>school</mat-icon>
+          Enseignant
+        </span>
+      } @else {
+        <span class="pill student hide-sm">
+          <mat-icon>person</mat-icon>
+          Étudiant
+        </span>
+      }
+      <button mat-button type="button" [matMenuTriggerFor]="userMenu" class="user-button">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="user-name hide-sm">{{ displayName() }}</span>
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <div class="menu-user">
+          <strong>{{ displayName() }}</strong>
+          <span>{{ user()?.email }}</span>
+        </div>
+        <button mat-menu-item type="button" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Se déconnecter</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="main">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

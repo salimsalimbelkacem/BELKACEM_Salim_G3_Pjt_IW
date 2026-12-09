@@ -1,0 +1,36 @@
+meta {
+  name: Login teacher
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{teacherEmail}}",
+    "password": "{{teacherPassword}}"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  bru.setVar("teacherToken", body.token);
+  bru.setVar("teacherId", body.user.id);
+}
+
+tests {
+  test("teacher logged in", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().user.role).to.equal("TEACHER");
+    expect(res.getBody().token).to.be.a("string");
+  });
+}

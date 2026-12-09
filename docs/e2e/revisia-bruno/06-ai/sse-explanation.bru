@@ -1,0 +1,25 @@
+meta {
+  name: SSE explanation for a failed question
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/ai/attempts/{{attemptId}}/questions/{{seedFailedQuestionId}}/explanation
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{studentToken}}
+  Accept: text/event-stream
+}
+
+tests {
+  test("SSE stream emits token and done events", function() {
+    expect(res.getStatus()).to.equal(200);
+    const body = String(res.getBody());
+    expect(body).to.contain("event:token");
+    expect(body).to.contain("event:done");
+  });
+}

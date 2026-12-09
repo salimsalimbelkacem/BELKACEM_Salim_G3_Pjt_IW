@@ -1,0 +1,323 @@
+name: revisia
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: revisia
+      POSTGRES_USER: revisia
+      POSTGRES_PASSWORD: revisia
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U revisia -d revisia"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - revisia-net
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: revisia
+      RABBITMQ_DEFAULT_PASS: revisia
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - revisia-net
+
+  config-service:
+    build:
+      context: ./backend
+      dockerfile: config-service/Dockerfile
+    restart: on-failure
+    ports:
+      - "8888:8888"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8888/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - revisia-net
+
+  discovery-service:
+    build:
+      context: ./backend
+      dockerfile: discovery-service/Dockerfile
+    restart: on-failure
+    ports:
+      - "8761:8761"
+    depends_on:
+      config-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - revisia-net
+
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: auth-service/Dockerfile
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: revisia
+      POSTGRES_USER: revisia
+      POSTGRES_PASSWORD: revisia
+      JWT_SECRET: ${JWT_SECRET:-change-me-revisia-dev-secret-key-32-bytes-minimum}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-8h}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-change-me-revisia-internal-secret}
+      SEED_ENABLED: ${SEED_ENABLED:-true}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - revisia-net
+
+  course-service:
+    build:
+      context: ./backend
+      dockerfile: course-service/Dockerfile
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: revisia
+      POSTGRES_USER: revisia
+      POSTGRES_PASSWORD: revisia
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-change-me-revisia-internal-secret}
+      SEED_ENABLED: ${SEED_ENABLED:-true}
+      COURSE_STORAGE_ROOT: /var/lib/revisia/courses
+    volumes:
+      - course-storage:/var/lib/revisia/courses
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - revisia-net
+
+  quiz-service:
+    build:
+      context: ./backend
+      dockerfile: quiz-service/Dockerfile
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: revisia
+      POSTGRES_USER: revisia
+      POSTGRES_PASSWORD: revisia
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: revisia
+      RABBITMQ_PASSWORD: revisia
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-change-me-revisia-internal-secret}
+      SEED_ENABLED: ${SEED_ENABLED:-true}
+      RABBIT_LISTENERS_ENABLED: ${RABBIT_LISTENERS_ENABLED:-true}
+      AI_GRPC_ENABLED: ${AI_GRPC_ENABLED:-true}
+      AI_GRPC_HOST: ai-service
+      AI_GRPC_PORT: 9090
+      AI_GRPC_DEADLINE_SECONDS: ${AI_GRPC_DEADLINE_SECONDS:-120}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - revisia-net
+
+  attempt-service:
+    build:
+      context: ./backend
+      dockerfile: attempt-service/Dockerfile
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      quiz-service:
+        condition: service_healthy
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: revisia
+      POSTGRES_USER: revisia
+      POSTGRES_PASSWORD: revisia
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-change-me-revisia-internal-secret}
+      SEED_ENABLED: ${SEED_ENABLED:-true}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8084/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - revisia-net
+
+  ai-service:
+    build:
+      context: ./backend
+      dockerfile: ai-service/Dockerfile
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      course-service:
+        condition: service_healthy
+      attempt-service:
+        condition: service_healthy
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: revisia
+      POSTGRES_USER: revisia
+      POSTGRES_PASSWORD: revisia
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: revisia
+      RABBITMQ_PASSWORD: revisia
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-change-me-revisia-internal-secret}
+      AI_PROVIDER: ${AI_PROVIDER:-openai}
+      AI_FALLBACK_TO_MOCK: ${AI_FALLBACK_TO_MOCK:-true}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_GRPC_ENABLED: ${AI_GRPC_ENABLED:-true}
+      AI_GRPC_PORT: 9090
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8085/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - revisia-net
+
+  gateway-service:
+    build:
+      context: ./backend
+      dockerfile: gateway-service/Dockerfile
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    depends_on:
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      quiz-service:
+        condition: service_healthy
+      attempt-service:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:-change-me-revisia-dev-secret-key-32-bytes-minimum}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-change-me-revisia-internal-secret}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - revisia-net
+
+  frontend:
+    build:
+      context: ./frontend/revisia-frontend
+      dockerfile: Dockerfile
+    restart: on-failure
+    ports:
+      - "4200:80"
+    depends_on:
+      gateway-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ | grep -q '<app-root'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - revisia-net
+
+networks:
+  revisia-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
+  course-storage:

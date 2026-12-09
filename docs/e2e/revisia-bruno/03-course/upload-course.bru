@@ -1,0 +1,34 @@
+meta {
+  name: Upload PDF course
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/courses
+  body: multipart-form
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:multipart-form {
+  title: Réseaux — séance E2E
+  description: Cours généré par la collection E2E Bruno.
+  file: @file({{samplePdf}})
+}
+
+script:post-response {
+  const body = res.getBody();
+  bru.setVar("courseId", body.id);
+}
+
+tests {
+  test("course created", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().title).to.contain("Réseaux");
+    expect(res.getBody().pageCount).to.be.a("number");
+  });
+}

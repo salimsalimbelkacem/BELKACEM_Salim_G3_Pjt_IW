@@ -1,0 +1,168 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 6 0 R 7 0 R 8 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+9 0 obj
+<< /Length 3183 >>
+stream
+BT /F2 24 Tf 1 0 0 1 56 782 Tm (RévisIA - Rapport de projet) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 742 Tm (BELKACEM Salim - Groupe 3) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 722 Tm (Projet IW - Architecture microservices et Angular) Tj ET
+BT /F2 15 Tf 1 0 0 1 56 661 Tm (1. Objectif et règle métier) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 634 Tm (RévisIA transforme un cours PDF importé par un enseignant en un quiz proposé par l'IA, relu) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 614 Tm (et validé par l'enseignant, puis passé par les étudiants avec un score immédiat et des) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 594 Tm (explications IA en streaming pour les réponses incorrectes.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 574 Tm (Règle centrale du sujet : l'IA propose, l'enseignant décide. Aucune question générée n'est) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 554 Tm (visible par un étudiant avant publication explicite. Les quiz publiés sont immuables.) Tj ET
+BT /F2 15 Tf 1 0 0 1 56 516 Tm (2. Architecture) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 489 Tm (Backend Java 21 / Spring Boot 3.3.5 / Spring Cloud 2023.0.3, base PostgreSQL unique avec un) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 469 Tm (schéma par service métier, RabbitMQ pour l'asynchrone, frontend Angular 22 servi par nginx.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 449 Tm (- config-service \(8888\) : Spring Cloud Config natif, profils par service dans config-repo.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 430 Tm (- discovery-service \(8761\) : registre Eureka.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 411 Tm (- gateway-service \(8080\) : routage, validation JWT, CORS, proxy SSE et WebSocket.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 392 Tm (- auth-service \(8081, schéma auth\) : utilisateurs, BCrypt, JWT HS256.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 373 Tm (- course-service \(8082, schéma course\) : upload PDF, extraction PDFBox, métadonnées \(REST) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 354 Tm (  + GraphQL\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 335 Tm (- quiz-service \(8083, schéma quiz\) : brouillons, édition de questions, publication, jobs) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 316 Tm (  de génération, notifications WebSocket \(REST + GraphQL\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 297 Tm (- attempt-service \(8084, schéma attempt\) : tentatives, scoring, historique, statistiques) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 278 Tm (  enseignant \(REST + GraphQL\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 259 Tm (- ai-service \(8085 HTTP, 9090 gRPC, schéma ai\) : AiProvider \(OpenAI gpt-4o-mini par) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 240 Tm (  défaut, MockAiProvider déterministe en repli\), génération stricte JSON validée,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 221 Tm (  explications SSE, audit des appels.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 202 Tm (- frontend \(4200 via nginx\) : Angular 22 standalone, signaux, Material, routes paresseuses) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 183 Tm (  protégées par rôle.) Tj ET
+BT /F2 15 Tf 1 0 0 1 56 146 Tm (3. Protocoles) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 119 Tm (- REST : commandes et CRUD via la gateway \(auth, upload, édition de quiz, publication,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 100 Tm (  soumission de tentative\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 81 Tm (- GraphQL : lectures et agrégats \(cours, listes de quiz avec filtres, détail étudiant sans) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Length 3557 >>
+stream
+BT /F1 11 Tf 1 0 0 1 56 782 Tm (  réponses correctes, historique, statistiques\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 763 Tm (- gRPC : contrats internes typés avec délais. quiz-service appelle GenerateQuiz en repli) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 744 Tm (  si RabbitMQ est indisponible ; ai-service expose aussi ExplainQuestion.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 725 Tm (- SSE : explications token par token de ai-service vers Angular, via la gateway ; le) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 706 Tm (  client utilise fetch pour conserver l'en-tête Authorization.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 687 Tm (- RabbitMQ : quiz.generation.requested puis completed/failed ; la génération n'est jamais) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 668 Tm (  bloquante et répond 202 avec un jobId.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 649 Tm (- WebSocket : notification de brouillon prêt ou échoué, authentifiée par token en query) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 630 Tm (  string \(contrainte des navigateurs\).) Tj ET
+BT /F2 15 Tf 1 0 0 1 56 593 Tm (4. Flux principaux) Tj ET
+BT /F2 12 Tf 1 0 0 1 56 566 Tm (Génération de quiz) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 544 Tm (L'enseignant choisit difficulté et nombre de questions \(5 à 20\). quiz-service crée le) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 524 Tm (brouillon et le job PENDING, publie l'événement, répond 202. ai-service consomme, récupère) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 504 Tm (le texte du cours, tronque l'entrée, appelle le fournisseur avec tentatives et backoff,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 484 Tm (valide le schéma strict \(5 à 20 questions, 2 à 6 réponses uniques, exactement une bonne) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 464 Tm (réponse\), puis publie le résultat. quiz-service persiste le brouillon et notifie. Si la) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 444 Tm (publication Rabbit échoue, le repli gRPC synchrone s'applique ; si les deux échouent,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 424 Tm (requête 503 et rollback.) Tj ET
+BT /F2 12 Tf 1 0 0 1 56 404 Tm (Révision, publication, tentative) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 382 Tm (L'enseignant relit, modifie ou supprime les questions générées, puis publie. L'étudiant) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 362 Tm (choisit un quiz publié, répond et soumet : le score est calculé immédiatement et chaque) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 342 Tm (tentative conserve un instantané \(titres, réponses choisies et correctes, explications\)) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 322 Tm (indépendant des modifications ultérieures.) Tj ET
+BT /F2 12 Tf 1 0 0 1 56 302 Tm (Explication IA) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 280 Tm (Pour une question incorrecte, Angular demande un flux SSE. ai-service vérifie la propriété) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 260 Tm (de la tentative et l'échec via attempt-service avant tout appel au modèle. Les événements) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 240 Tm (token, done \(fournisseur, modèle, nombre de tokens\) et error sont émis ; chaque appel est) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 220 Tm (audité dans ai.ai_audits, sans prompt ni réponse stockée.) Tj ET
+BT /F2 15 Tf 1 0 0 1 56 182 Tm (5. Sécurité) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 155 Tm (JWT stateless, mots de passe BCrypt, rôles vérifiés par endpoint côté services. La gateway) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 135 Tm (valide signature et expiration, supprime les en-têtes d'identité falsifiables et propage) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 115 Tm (X-User-Id, X-User-Role, X-User-Email, X-User-Name et X-Gateway-Secret. Les endpoints) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 95 Tm (internes exigent X-Internal-Secret et ne sont pas exposés par la gateway. Le token Angular) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Length 3422 >>
+stream
+BT /F1 11 Tf 1 0 0 1 56 782 Tm (est stocké en localStorage : compromis assumé pour le périmètre académique \(API stateless) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 762 Tm (sans cookie, donc pas de CSRF ; une XSS lirait le token, d'où l'absence de scripts tiers et) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 742 Tm (des en-têtes CSP côté nginx\).) Tj ET
+BT /F2 15 Tf 1 0 0 1 56 704 Tm (6. Données de démonstration) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 677 Tm (Seeders idempotents activés par SEED_ENABLED : 3 enseignants, 30 étudiants, 10 cours avec) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 657 Tm (PDF générés, 10 quiz dont 7 publiés, 60 tentatives réalistes. Les identifiants déterministes) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 637 Tm (\(UUID.nameUUIDFromBytes\) permettent aux services de se référencer sans accès base partagé.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 617 Tm (Comptes : teacher1@revisia.local / Teacher123! et student1@revisia.local / Student123!.) Tj ET
+BT /F2 15 Tf 1 0 0 1 56 579 Tm (7. Frontend) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 552 Tm (Composants réels : LoginComponent, TeacherCourseUploadComponent, QuizEditorComponent,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 532 Tm (QuizPlayerComponent, AttemptResultComponent \(explication streamée\),) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 512 Tm (TeacherDashboardComponent et StudentQuizListComponent, complétés par l'inscription, les) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 492 Tm (statistiques, l'historique et la page de détail de cours. Intercepteurs HTTP) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 472 Tm (\(authentification et session expirée\), gardes de routes par rôle, validation de formulaires,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 452 Tm (états de chargement et d'erreur, tableaux et graphiques CSS pour les statistiques,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 432 Tm (illustration intégrée dans public/assets.) Tj ET
+BT /F2 15 Tf 1 0 0 1 56 394 Tm (8. Tests et validation) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 367 Tm (- Backend : 74 tests \(auth 8, course 12, quiz 19, attempt 13, ai 22\) couvrant validation,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 348 Tm (  publication, scoring, propriétaire des ressources, retry et repli des fournisseurs,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 329 Tm (  parsing OpenAI, génération et explication auditée.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 310 Tm (- Frontend : 11 tests Vitest \(session, login, GraphQL, parsing SSE\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 291 Tm (- Collection E2E Bruno dans docs/e2e couvrant santé, authentification, upload, génération,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 272 Tm (  relecture, publication, tentatives, statistiques, SSE et cas négatifs de sécurité ; le) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 253 Tm (  WebSocket est documenté en vérification manuelle.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 234 Tm (- Vérifications locales limitées par l'environnement : daemon Docker indisponible et) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 215 Tm (  RabbitMQ absent pendant le développement ; le chemin RabbitMQ est configuré et testé) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 196 Tm (  unitairement, le repli gRPC a été exercé de bout en bout, de même que le streaming SSE.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 177 Tm (  Le fournisseur OpenAI réel est testé unitairement contre un serveur HTTP local ; le) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 158 Tm (  fournisseur mock a servi les démonstrations.) Tj ET
+BT /F2 15 Tf 1 0 0 1 56 121 Tm (9. Lancement) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 94 Tm (docker compose up --build démarre PostgreSQL, RabbitMQ, les services techniques, les cinq) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Length 836 >>
+stream
+BT /F1 11 Tf 1 0 0 1 56 782 Tm (services métier et le frontend nginx sur http://localhost:4200. En local, npm start dans) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 762 Tm (frontend/revisia-frontend utilise le proxy de développement vers la gateway sur le port) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 742 Tm (8080. Copier .env.example en .env, définir JWT_SECRET, INTERNAL_SECRET et, pour le mode) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 722 Tm (réel, OPENAI_API_KEY ; AI_PROVIDER=mock rend la démonstration déterministe et hors ligne.) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 679 Tm (Documents associés : README.md \(exploitation complète\), docs/contracts \(OpenAPI, GraphQL) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 659 Tm (SDL, proto\), docs/e2e \(collection Bruno\), docs/live-test-readiness.md \(points d'extension) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 639 Tm (pour la soutenance\).) Tj ET
+endstream
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000139 00000 n 
+0000000236 00000 n 
+0000000338 00000 n 
+0000000474 00000 n 
+0000000611 00000 n 
+0000000748 00000 n 
+0000000885 00000 n 
+0000004119 00000 n 
+0000007728 00000 n 
+0000011202 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+12089
+%%EOF

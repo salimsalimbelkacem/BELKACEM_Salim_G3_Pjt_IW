@@ -1,0 +1,129 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Enseignant · Cours</p>
+      <h1 class="page-title">Mes cours</h1>
+      <p class="page-subtitle">Importez un PDF, vérifiez le texte extrait, puis lancez la génération d’un brouillon de quiz.</p>
+    </div>
+  </header>
+
+  <mat-card appearance="outlined" class="upload-card">
+    <mat-card-header>
+      <mat-card-title>
+        <span class="title-line"><mat-icon>upload_file</mat-icon>Importer un PDF</span>
+      </mat-card-title>
+      <mat-card-subtitle>10 Mo maximum · texte extractible requis</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="upload-form" novalidate>
+        @if (error()) {
+          <div class="error-box" role="alert">{{ error() }}</div>
+        }
+
+        <div
+          class="dropzone"
+          [class.has-file]="selectedFile()"
+          (dragover)="$event.preventDefault()"
+          (drop)="onDrop($event)"
+        >
+          <mat-icon>{{ selectedFile() ? 'picture_as_pdf' : 'cloud_upload' }}</mat-icon>
+          @if (selectedFile()) {
+            <div>
+              <strong>{{ selectedFile()!.name }}</strong>
+              <span>{{ formatFileSize(selectedFile()!.size) }}</span>
+            </div>
+            <button mat-icon-button type="button" (click)="clearFile()" aria-label="Retirer le fichier">
+              <mat-icon>close</mat-icon>
+            </button>
+          } @else {
+            <div>
+              <strong>Déposez votre PDF ici</strong>
+              <span>ou choisissez un fichier depuis votre ordinateur</span>
+            </div>
+          }
+          <button mat-stroked-button color="primary" type="button" (click)="fileInput.click()">
+            <mat-icon>folder_open</mat-icon>
+            Choisir un PDF
+          </button>
+          <input #fileInput type="file" accept="application/pdf,.pdf" hidden (change)="onFileSelected($event)" />
+        </div>
+
+        <div class="two-cols">
+          <mat-form-field appearance="outline">
+            <mat-label>Titre du cours</mat-label>
+            <input matInput formControlName="title" placeholder="Ex. Introduction aux réseaux" />
+            @if (form.controls.title.hasError('required') && form.controls.title.touched) {
+              <mat-error>Le titre est requis.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Description (optionnel)</mat-label>
+            <input matInput formControlName="description" placeholder="Chapitre, classe, remarque…" />
+          </mat-form-field>
+        </div>
+
+        <div class="actions-end">
+          <button mat-flat-button color="primary" type="submit" [disabled]="uploading() || form.invalid || !selectedFile()">
+            @if (uploading()) {
+              <mat-spinner diameter="18" />
+            } @else {
+              <mat-icon>upload</mat-icon>
+            }
+            Importer le cours
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="section-title">
+    <h2>Cours importés</h2>
+    <span class="muted">{{ courses()?.totalElements ?? 0 }} document(s)</span>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-block"><mat-spinner diameter="44" /></div>
+  } @else if (courses()?.content?.length) {
+    <div class="grid cards-grid">
+      @for (course of courses()!.content; track course.id) {
+        <mat-card appearance="outlined" class="course-card">
+          <mat-card-content>
+            <div class="course-icon"><mat-icon>picture_as_pdf</mat-icon></div>
+            <h3>{{ course.title }}</h3>
+            <p class="muted file-name">{{ course.originalFilename }}</p>
+            @if (course.description) {
+              <p class="description">{{ course.description }}</p>
+            }
+            <div class="meta">
+              <span><mat-icon>auto_stories</mat-icon>{{ course.pageCount }} pages</span>
+              <span><mat-icon>data_object</mat-icon>{{ formatFileSize(course.fileSize) }}</span>
+              <span><mat-icon>calendar_today</mat-icon>{{ course.createdAt | date: 'd MMM y' }}</span>
+            </div>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <a mat-flat-button color="primary" [routerLink]="['/teacher/courses', course.id]">
+              <mat-icon>quiz</mat-icon>
+              Générer un quiz
+            </a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+    <mat-paginator
+      [length]="courses()!.totalElements"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[12, 24, 48]"
+      (page)="pageChanged($event)"
+      aria-label="Pagination des cours"
+    />
+  } @else {
+    <div class="empty-state">
+      <mat-icon>school</mat-icon>
+      <div>
+        <h3>Aucun cours pour le moment</h3>
+        <p class="muted">Importez votre premier PDF ci-dessus pour démarrer.</p>
+      </div>
+    </div>
+  }
+</section>

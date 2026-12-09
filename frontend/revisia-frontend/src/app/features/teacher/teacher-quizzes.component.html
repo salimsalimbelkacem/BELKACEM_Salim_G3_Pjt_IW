@@ -1,0 +1,87 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Enseignant · Quiz</p>
+      <h1 class="page-title">Mes quiz</h1>
+      <p class="page-subtitle">Relisez les brouillons générés, corrigez-les, puis publiez-les pour vos étudiants.</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/teacher/courses">
+      <mat-icon>add</mat-icon>
+      Nouveau quiz depuis un cours
+    </a>
+  </header>
+
+  <div class="filters surface-card">
+    <mat-form-field appearance="outline">
+      <mat-label>Statut</mat-label>
+      <mat-select [value]="statusFilter()" (selectionChange)="onFilterChange($event.value)">
+        <mat-option value="">Tous</mat-option>
+        <mat-option value="DRAFT">Brouillons</mat-option>
+        <mat-option value="PUBLISHED">Publiés</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <span class="muted">{{ quizzes()?.totalElements ?? 0 }} quiz</span>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-block"><mat-spinner diameter="44" /></div>
+  } @else if (error()) {
+    <div class="error-box" role="alert">{{ error() }}</div>
+    <div class="actions-end" style="margin-top: 16px">
+      <button mat-flat-button color="primary" type="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (quizzes()?.content?.length) {
+    <div class="grid cards-grid">
+      @for (quiz of quizzes()!.content; track quiz.id) {
+        <mat-card appearance="outlined" class="quiz-card">
+          <mat-card-content>
+            <div class="card-top">
+              <span class="pill" [class]="quiz.difficulty.toLowerCase()">{{ difficultyLabel(quiz.difficulty) }}</span>
+              <span class="pill" [class.published]="quiz.status === 'PUBLISHED'" [class.draft]="quiz.status === 'DRAFT'">
+                {{ statusLabel(quiz.status) }}
+              </span>
+            </div>
+            <h3>{{ quiz.title }}</h3>
+            <p class="muted description">{{ quiz.description || 'Aucune description.' }}</p>
+            <div class="meta">
+              <span><mat-icon>quiz</mat-icon>{{ quiz.questionCount }} questions</span>
+              <span><mat-icon>calendar_today</mat-icon>{{ quiz.createdAt | date: 'd MMM y' }}</span>
+              @if (quiz.publishedAt) {
+                <span><mat-icon>publish</mat-icon>{{ quiz.publishedAt | date: 'd MMM y' }}</span>
+              }
+            </div>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            @if (quiz.status === 'PUBLISHED') {
+              <a mat-stroked-button [routerLink]="['/teacher/quizzes', quiz.id, 'statistics']">
+                <mat-icon>insights</mat-icon>
+                Statistiques
+              </a>
+            }
+            <a mat-flat-button color="primary" [routerLink]="['/teacher/quizzes', quiz.id]">
+              <mat-icon>{{ quiz.status === 'PUBLISHED' ? 'visibility' : 'edit' }}</mat-icon>
+              {{ quiz.status === 'PUBLISHED' ? 'Voir' : 'Relire' }}
+            </a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+    <mat-paginator
+      [length]="quizzes()!.totalElements"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[12, 24, 48]"
+      (page)="pageChanged($event)"
+      aria-label="Pagination des quiz"
+    />
+  } @else {
+    <div class="empty-state">
+      <mat-icon>quiz</mat-icon>
+      <div>
+        <h3>Aucun quiz ici</h3>
+        <p class="muted">Importez un cours puis lancez une génération pour créer un brouillon.</p>
+      </div>
+      <a mat-flat-button color="primary" routerLink="/teacher/courses">Importer un cours</a>
+    </div>
+  }
+</section>

@@ -1,0 +1,118 @@
+enum Difficulty {
+    EASY
+    MEDIUM
+    HARD
+}
+
+enum QuizStatus {
+    DRAFT
+    PUBLISHED
+}
+
+enum GenerationStatus {
+    PENDING
+    COMPLETED
+    FAILED
+}
+
+type QuizSummary {
+    id: ID!
+    courseId: ID!
+    ownerId: ID!
+    title: String!
+    description: String
+    difficulty: Difficulty!
+    status: QuizStatus!
+    questionCount: Int!
+    createdAt: String!
+    publishedAt: String
+}
+
+type QuizPage {
+    content: [QuizSummary!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+}
+
+type Answer {
+    id: ID!
+    text: String!
+    correct: Boolean!
+    position: Int!
+}
+
+type Question {
+    id: ID!
+    prompt: String!
+    explanation: String
+    position: Int!
+    answers: [Answer!]!
+}
+
+type QuizDetail {
+    id: ID!
+    courseId: ID!
+    ownerId: ID!
+    title: String!
+    description: String
+    difficulty: Difficulty!
+    status: QuizStatus!
+    questionCount: Int!
+    createdAt: String!
+    publishedAt: String
+    questions: [Question!]!
+}
+
+type StudentAnswer {
+    id: ID!
+    text: String!
+    position: Int!
+}
+
+type StudentQuestion {
+    id: ID!
+    prompt: String!
+    position: Int!
+    answers: [StudentAnswer!]!
+}
+
+type StudentQuiz {
+    id: ID!
+    courseId: ID!
+    title: String!
+    description: String
+    difficulty: Difficulty!
+    questionCount: Int!
+    questions: [StudentQuestion!]!
+}
+
+type GenerationJob {
+    id: ID!
+    quizId: ID!
+    courseId: ID!
+    status: GenerationStatus!
+    difficulty: Difficulty!
+    questionCount: Int!
+    error: String
+    createdAt: String!
+    updatedAt: String!
+}
+
+type Query {
+    publishedQuizzes(
+        page: Int = 0
+        size: Int = 20
+        search: String
+        difficulty: Difficulty
+    ): QuizPage!
+    myQuizzes(
+        page: Int = 0
+        size: Int = 20
+        status: QuizStatus
+    ): QuizPage!
+    publishedQuiz(id: ID!): StudentQuiz
+    myQuiz(id: ID!): QuizDetail
+    generationJob(id: ID!): GenerationJob
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Malformed course id is rejected
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/courses/not-a-uuid/generate-quiz
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:json {
+  {
+    "difficulty": "EASY",
+    "questionCount": 5
+  }
+}
+
+tests {
+  test("malformed UUID gives 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

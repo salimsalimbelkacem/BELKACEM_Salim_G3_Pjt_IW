@@ -1,0 +1,31 @@
+meta {
+  name: Get generated quiz draft
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/quizzes/{{generatedQuizId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{teacherToken}}
+}
+
+script:post-response {
+  const body = res.getBody();
+  bru.setVar("quizId", body.id);
+  const first = (body.questions || [])[0];
+  if (first) {
+    bru.setVar("generatedQuestionId", first.id);
+  }
+}
+
+tests {
+  test("draft readable while generation may still be pending", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.equal(bru.getVar("generatedQuizId"));
+  });
+}

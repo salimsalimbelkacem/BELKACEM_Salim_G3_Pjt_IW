@@ -1,0 +1,143 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.shell-container {
+  min-height: 100vh;
+  background: transparent;
+}
+
+.shell-sidenav {
+  width: 282px;
+  border-right: 1px solid var(--revisia-border);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 22px 18px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--revisia-primary), var(--revisia-accent));
+  box-shadow: 0 12px 24px rgba(15, 76, 129, 0.24);
+}
+
+.brand-mark .mat-icon {
+  font-size: 28px;
+}
+
+.brand strong {
+  display: block;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.brand span {
+  color: var(--revisia-muted);
+  font-size: 0.8rem;
+}
+
+.nav-list {
+  padding: 8px 14px;
+}
+
+.nav-list a {
+  border-radius: 14px;
+  color: var(--revisia-text);
+}
+
+.nav-list a.active-link {
+  color: var(--revisia-primary-strong);
+  background: var(--revisia-primary-soft);
+  font-weight: 700;
+}
+
+.sidenav-footer {
+  margin: 22px;
+  padding: 18px;
+  border-radius: 18px;
+  color: var(--revisia-muted);
+  background: linear-gradient(145deg, #eef6ff, #e9fbf6);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.sidenav-footer p {
+  margin: 0;
+}
+
+.shell-content {
+  min-height: 100vh;
+  background: transparent;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 72px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--revisia-border);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px);
+}
+
+.brand-compact {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.user-button {
+  margin-left: 10px;
+}
+
+.avatar {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  margin-right: 8px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--revisia-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.menu-user {
+  display: grid;
+  gap: 3px;
+  min-width: 220px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--revisia-border);
+}
+
+.menu-user span {
+  color: var(--revisia-muted);
+  font-size: 0.82rem;
+}
+
+.main {
+  min-height: calc(100vh - 72px);
+}
+
+@media (max-width: 720px) {
+  .hide-sm {
+    display: none !important;
+  }
+
+  .topbar {
+    padding: 0 14px;
+  }
+}

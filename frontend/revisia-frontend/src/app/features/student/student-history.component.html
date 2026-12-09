@@ -1,0 +1,63 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Étudiant · Historique</p>
+      <h1 class="page-title">Mes tentatives</h1>
+      <p class="page-subtitle">Retrouvez vos scores et rouvrez une tentative pour revoir chaque correction.</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/student/catalog">
+      <mat-icon>library_books</mat-icon>
+      Passer un nouveau quiz
+    </a>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-block"><mat-spinner diameter="44" /></div>
+  } @else if (error()) {
+    <div class="error-box" role="alert">{{ error() }}</div>
+    <div class="actions-end" style="margin-top: 16px">
+      <button mat-flat-button color="primary" type="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (attempts()?.content?.length) {
+    <div class="grid cards-grid">
+      @for (attempt of attempts()!.content; track attempt.id) {
+        <mat-card appearance="outlined" class="attempt-card">
+          <mat-card-content>
+            <div class="card-top">
+              <span class="pill" [class]="scorePillClass(attempt.score)">{{ formatScore(attempt.score) }}</span>
+              <span class="muted">{{ attempt.submittedAt | date: 'd MMM y à HH:mm' }}</span>
+            </div>
+            <h3>{{ attempt.quizTitle }}</h3>
+            <p class="muted">{{ attempt.correctAnswers }} / {{ attempt.totalQuestions }} bonnes réponses</p>
+            <div class="score-track" aria-hidden="true">
+              <span [style.width.%]="attempt.score"></span>
+            </div>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <a mat-flat-button color="primary" [routerLink]="['/student/attempts', attempt.id]">
+              <mat-icon>visibility</mat-icon>
+              Voir le détail
+            </a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+    <mat-paginator
+      [length]="attempts()!.totalElements"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[12, 24, 48]"
+      (page)="pageChanged($event)"
+      aria-label="Pagination de l’historique"
+    />
+  } @else {
+    <div class="empty-state">
+      <mat-icon>history</mat-icon>
+      <div>
+        <h3>Aucune tentative pour le moment</h3>
+        <p class="muted">Choisissez un quiz dans le catalogue pour commencer.</p>
+      </div>
+      <a mat-flat-button color="primary" routerLink="/student/catalog">Voir le catalogue</a>
+    </div>
+  }
+</section>

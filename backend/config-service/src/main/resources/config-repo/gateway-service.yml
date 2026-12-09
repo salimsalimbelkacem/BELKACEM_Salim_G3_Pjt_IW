@@ -1,0 +1,95 @@
+server:
+  port: 8080
+
+spring:
+  codec:
+    max-in-memory-size: 12MB
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 1h
+        pool:
+          max-idle-time: 30s
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - http://localhost:4200
+              - http://127.0.0.1:4200
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            exposedHeaders:
+              - X-Correlation-Id
+            allowCredentials: false
+            maxAge: 3600
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+        - id: quiz-generation
+          uri: lb://quiz-service
+          predicates:
+            - Path=/api/courses/*/generate-quiz
+        - id: course-service
+          uri: lb://course-service
+          predicates:
+            - Path=/api/courses/**
+        - id: quiz-service
+          uri: lb://quiz-service
+          predicates:
+            - Path=/api/quizzes/**
+        - id: quiz-job-service
+          uri: lb://quiz-service
+          predicates:
+            - Path=/api/quiz-jobs/**
+        - id: attempt-service
+          uri: lb://attempt-service
+          predicates:
+            - Path=/api/attempts,/api/attempts/**
+        - id: ai-service
+          uri: lb://ai-service
+          predicates:
+            - Path=/api/ai/**
+        - id: course-graphql
+          uri: lb://course-service
+          predicates:
+            - Path=/graphql/courses/**
+        - id: quiz-graphql
+          uri: lb://quiz-service
+          predicates:
+            - Path=/graphql/quizzes/**
+        - id: attempt-graphql
+          uri: lb://attempt-service
+          predicates:
+            - Path=/graphql/attempts/**
+        - id: quiz-websocket
+          uri: lb:ws://quiz-service
+          predicates:
+            - Path=/ws/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-revisia-dev-secret-key-32-bytes-minimum}
+  internal:
+    secret: ${INTERNAL_SECRET:change-me-revisia-internal-secret}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    reactor.netty: INFO

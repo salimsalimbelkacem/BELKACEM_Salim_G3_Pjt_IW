@@ -1,0 +1,30 @@
+meta {
+  name: GraphQL my attempts
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/graphql/attempts
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{studentToken}}
+}
+
+body:json {
+  {
+    "query": "query Mine($page: Int!, $size: Int!) { myAttempts(page: $page, size: $size) { totalElements content { id quizTitle score correctAnswers totalQuestions } } }",
+    "variables": { "page": 0, "size": 5 }
+  }
+}
+
+tests {
+  test("student history readable", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.myAttempts.totalElements).to.be.at.least(1);
+  });
+}

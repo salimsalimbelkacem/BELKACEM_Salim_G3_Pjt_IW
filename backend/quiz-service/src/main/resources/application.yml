@@ -1,0 +1,41 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: quiz-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  cloud:
+    config:
+      fail-fast: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  internal:
+    secret: ${INTERNAL_SECRET:change-me-revisia-internal-secret}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+  rabbit:
+    listeners-enabled: ${RABBIT_LISTENERS_ENABLED:true}
+  websocket:
+    allowed-origins:
+      - http://localhost:4200
+      - http://127.0.0.1:4200
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{correlationId:-}]"
+  level:
+    root: INFO
+    com.revisia: INFO

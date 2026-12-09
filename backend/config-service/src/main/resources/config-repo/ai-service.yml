@@ -1,0 +1,63 @@
+server:
+  port: 8085
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:revisia}?currentSchema=ai
+  jpa:
+    properties:
+      hibernate:
+        default_schema: ai
+  flyway:
+    schemas: ai
+    default-schema: ai
+    create-schemas: true
+    locations: classpath:db/migration
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:revisia}
+    password: ${RABBITMQ_PASSWORD:revisia}
+    listener:
+      simple:
+        default-requeue-rejected: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  internal:
+    secret: ${INTERNAL_SECRET:change-me-revisia-internal-secret}
+  rabbit:
+    listeners-enabled: ${RABBIT_LISTENERS_ENABLED:true}
+  ai:
+    provider: ${AI_PROVIDER:openai}
+    fallback-to-mock: ${AI_FALLBACK_TO_MOCK:true}
+    max-course-chars: ${AI_MAX_COURSE_CHARS:120000}
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+      model: ${AI_MODEL:gpt-4o-mini}
+      temperature: ${AI_TEMPERATURE:0.4}
+      max-tokens: ${AI_MAX_TOKENS:2400}
+      timeout-seconds: ${AI_TIMEOUT_SECONDS:90}
+    retry:
+      max-attempts: ${AI_RETRY_MAX_ATTEMPTS:3}
+      initial-delay-ms: ${AI_RETRY_INITIAL_DELAY_MS:700}
+    mock:
+      stream-delay-ms: ${AI_MOCK_STREAM_DELAY_MS:15}
+    grpc:
+      enabled: ${AI_GRPC_ENABLED:true}
+      port: ${AI_GRPC_PORT:9090}
+    sse:
+      timeout-ms: ${AI_SSE_TIMEOUT_MS:120000}
+      executor-threads: ${AI_SSE_EXECUTOR_THREADS:4}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.flywaydb: INFO
+    org.springframework.amqp: INFO

@@ -1,0 +1,164 @@
+<section class="page">
+  <a mat-button [routerLink]="quiz() ? ['/teacher/quizzes', quiz()!.id] : '/teacher/quizzes'">
+    <mat-icon>arrow_back</mat-icon>
+    Retour au quiz
+  </a>
+
+  @if (loading()) {
+    <div class="loading-block"><mat-spinner diameter="44" /></div>
+  } @else if (error()) {
+    <div class="error-box" role="alert">{{ error() }}</div>
+    <div class="actions-end" style="margin-top: 16px">
+      <button mat-flat-button color="primary" type="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (statistics()) {
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Enseignant · Statistiques</p>
+        <h1 class="page-title">{{ statistics()!.quizTitle }}</h1>
+        <p class="page-subtitle">Tentatives, moyenne et questions les plus échouées.</p>
+        @if (quiz()) {
+          <div class="toolbar-row" style="margin-top: 12px">
+            <span class="pill neutral">{{ difficultyLabel(quiz()!.difficulty) }}</span>
+            <span class="pill published">{{ statusLabel(quiz()!.status) }}</span>
+          </div>
+        }
+      </div>
+      @if (quiz()) {
+        <a mat-stroked-button [routerLink]="['/teacher/quizzes', quiz()!.id]">
+          <mat-icon>edit</mat-icon>
+          Ouvrir le quiz
+        </a>
+      }
+    </header>
+
+    <div class="grid stat-grid">
+      <mat-card appearance="outlined" class="stat-card">
+        <mat-icon>how_to_reg</mat-icon>
+        <strong>{{ statistics()!.attemptCount }}</strong>
+        <span>Tentatives</span>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat-card">
+        <mat-icon>groups</mat-icon>
+        <strong>{{ statistics()!.studentCount }}</strong>
+        <span>Étudiants</span>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat-card">
+        <mat-icon>insights</mat-icon>
+        <strong>{{ formatScore(statistics()!.averageScore) }}</strong>
+        <span>Moyenne</span>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat-card chart-card">
+        <mat-icon>bar_chart</mat-icon>
+        <strong>{{ statistics()!.mostFailedQuestions.length }}</strong>
+        <span>Questions signalées</span>
+      </mat-card>
+    </div>
+
+    <div class="details-grid">
+      <mat-card appearance="outlined" class="panel">
+        <mat-card-header>
+          <mat-card-title>Questions les plus échouées</mat-card-title>
+          <mat-card-subtitle>Taux d’échec par question</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (statistics()!.mostFailedQuestions.length) {
+            <div class="failure-list">
+              @for (failure of statistics()!.mostFailedQuestions; track failure.questionId) {
+                <div class="failure-row">
+                  <p>{{ failure.prompt }}</p>
+                  <mat-progress-bar mode="determinate" [value]="failurePercent(failure.failureRate)" />
+                  <span>{{ failure.failureCount }} échecs · {{ formatScore(failure.failureRate) }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="muted">Aucune tentative pour le moment. Les questions échouées apparaîtront ici.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="panel chart-panel">
+        <mat-card-header>
+          <mat-card-title>Répartition des scores</mat-card-title>
+          <mat-card-subtitle>20 dernières tentatives</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (attempts()?.content?.length) {
+            <div class="score-chart" aria-label="Graphique des scores récents">
+              @for (attempt of attempts()!.content.slice(0, 20); track attempt.id) {
+                <span
+                  class="score-bar"
+                  [style.height.%]="attempt.score"
+                  [class]="scoreClass(attempt.score)"
+                  [title]="formatScore(attempt.score)"
+                ></span>
+              }
+            </div>
+            <div class="chart-legend">
+              <span><i class="good"></i>≥ 70%</span>
+              <span><i class="average"></i>50–69%</span>
+              <span><i class="low"></i>&lt; 50%</span>
+            </div>
+          } @else {
+            <p class="muted">Aucune donnée à afficher pour le moment.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <mat-card appearance="outlined" class="panel attempts-panel">
+      <mat-card-header>
+        <mat-card-title>Tentatives récentes</mat-card-title>
+        <mat-card-subtitle>{{ attempts()?.totalElements ?? 0 }} tentative(s)</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (attempts()?.content?.length) {
+          <div class="table-wrap">
+            <table mat-table [dataSource]="attempts()!.content" class="attempts-table">
+              <ng-container matColumnDef="quiz">
+                <th mat-header-cell *matHeaderCellDef>Quiz</th>
+                <td mat-cell *matCellDef="let attempt">{{ attempt.quizTitle }}</td>
+              </ng-container>
+              <ng-container matColumnDef="score">
+                <th mat-header-cell *matHeaderCellDef>Score</th>
+                <td mat-cell *matCellDef="let attempt">
+                  <strong [class]="scoreClass(attempt.score)">{{ formatScore(attempt.score) }}</strong>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="result">
+                <th mat-header-cell *matHeaderCellDef>Résultat</th>
+                <td mat-cell *matCellDef="let attempt">{{ attempt.correctAnswers }} / {{ attempt.totalQuestions }}</td>
+              </ng-container>
+              <ng-container matColumnDef="submitted">
+                <th mat-header-cell *matHeaderCellDef>Soumis le</th>
+                <td mat-cell *matCellDef="let attempt">{{ attempt.submittedAt | date: 'd MMM y à HH:mm' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="action">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let attempt">
+                  <a mat-stroked-button [routerLink]="['/teacher/attempts', attempt.id]">
+                    <mat-icon>visibility</mat-icon>
+                    Voir
+                  </a>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+          </div>
+          <mat-paginator
+            [length]="attempts()!.totalElements"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="[5, 10, 20]"
+            (page)="pageChanged($event)"
+            aria-label="Pagination des tentatives"
+          />
+        } @else {
+          <p class="muted">Aucune tentative pour le moment.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</section>

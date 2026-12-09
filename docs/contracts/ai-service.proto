@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package revisia.ai.v1;
+
+option java_package = "com.revisia.ai.grpc";
+option java_outer_classname = "AiContractsProto";
+option java_multiple_files = true;
+
+service AiService {
+  rpc GenerateQuiz(GenerateQuizRequest) returns (GenerateQuizResponse);
+  rpc ExplainQuestion(ExplainQuestionRequest) returns (ExplainQuestionResponse);
+}
+
+message GenerateQuizRequest {
+  string job_id = 1;
+  string quiz_id = 2;
+  string course_id = 3;
+  string owner_id = 4;
+  string difficulty = 5;
+  int32 question_count = 6;
+}
+
+message GeneratedAnswer {
+  string text = 1;
+  bool correct = 2;
+  int32 position = 3;
+}
+
+message GeneratedQuestion {
+  string prompt = 1;
+  string explanation = 2;
+  repeated GeneratedAnswer answers = 3;
+}
+
+message GenerateQuizResponse {
+  repeated GeneratedQuestion questions = 1;
+  string provider = 2;
+  string model = 3;
+}
+
+message ExplainQuestionRequest {
+  string attempt_id = 1;
+  string student_id = 2;
+  string question_id = 3;
+}
+
+message ExplainQuestionResponse {
+  string explanation = 1;
+  string provider = 2;
+  string model = 3;
+}

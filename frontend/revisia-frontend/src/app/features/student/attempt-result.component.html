@@ -1,0 +1,114 @@
+<section class="page">
+  <a
+    mat-button
+    [routerLink]="teacherView() ? ['/teacher/quizzes', attempt()?.quizId, 'statistics'] : '/student/history'"
+  >
+    <mat-icon>arrow_back</mat-icon>
+    {{ teacherView() ? 'Statistiques du quiz' : 'Mes tentatives' }}
+  </a>
+
+  @if (loading()) {
+    <div class="loading-block"><mat-spinner diameter="44" /></div>
+  } @else if (error() && !attempt()) {
+    <div class="error-box" role="alert">{{ error() }}</div>
+    <div class="actions-end" style="margin-top: 16px">
+      <button mat-flat-button color="primary" type="button" (click)="reload()">Réessayer</button>
+    </div>
+  } @else if (attempt()) {
+    <header class="page-header result-header">
+      <div>
+        <p class="eyebrow">{{ teacherView() ? 'Enseignant · Tentative' : 'Étudiant · Résultat' }}</p>
+        <h1 class="page-title">{{ attempt()!.quizTitle }}</h1>
+        <p class="page-subtitle">
+          Soumise le {{ attempt()!.submittedAt | date: 'd MMMM y à HH:mm' }} ·
+          {{ attempt()!.correctAnswers }} bonne(s) réponse(s) sur {{ attempt()!.totalQuestions }}
+        </p>
+      </div>
+      @if (!teacherView()) {
+        <a mat-stroked-button [routerLink]="['/student/quizzes', attempt()!.quizId]">
+          <mat-icon>replay</mat-icon>
+          Refaire ce quiz
+        </a>
+      }
+    </header>
+
+    @if (error()) {
+      <div class="error-box" role="alert">{{ error() }}</div>
+    }
+
+    <div class="result-summary surface-card">
+      <div class="score-ring" [style.background]="scoreRingStyle()" aria-label="Score">
+        <div>
+          <strong>{{ formatScore(score()) }}</strong>
+          <span>Score</span>
+        </div>
+      </div>
+      <div class="summary-stats">
+        <div>
+          <strong>{{ attempt()!.correctAnswers }}</strong>
+          <span>Bonnes réponses</span>
+        </div>
+        <div>
+          <strong>{{ attempt()!.totalQuestions - attempt()!.correctAnswers }}</strong>
+          <span>À retravailler</span>
+        </div>
+        <div>
+          <strong>{{ attempt()!.totalQuestions }}</strong>
+          <span>Questions</span>
+        </div>
+      </div>
+      <p class="verdict">
+        @if (score() >= 70) {
+          Excellent travail. Continuez avec les questions restantes pour viser la perfection.
+        } @else if (score() >= 50) {
+          Bon début. Les explications ci-dessous ciblent vos erreurs exactes.
+        } @else {
+          C’est un bon point de départ : revoyez les corrections et les explications IA sur chaque erreur.
+        }
+      </p>
+    </div>
+
+    <div class="answers-list">
+      @for (answer of attempt()!.answers; track answer.questionId; let index = $index) {
+        <mat-card appearance="outlined" class="answer-card" [class.incorrect]="!answer.correct">
+          <mat-card-header>
+            <mat-card-title>
+              <span class="answer-status" [class.success]="answer.correct" [class.failed]="!answer.correct">
+                <mat-icon>{{ answer.correct ? 'check_circle' : 'cancel' }}</mat-icon>
+              </span>
+              <span class="answer-prompt">{{ index + 1 }}. {{ answer.prompt }}</span>
+            </mat-card-title>
+            <span class="pill" [class.success]="answer.correct" [class.failed]="!answer.correct">
+              {{ answer.correct ? 'Correct' : 'À retravailler' }}
+            </span>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="corrections">
+              <div class="correction yours">
+                <span>Votre réponse</span>
+                <strong>{{ answer.selectedAnswerText }}</strong>
+              </div>
+              @if (!answer.correct) {
+                <div class="correction right-answer">
+                  <span>Bonne réponse</span>
+                  <strong>{{ answer.correctAnswerText }}</strong>
+                </div>
+              }
+            </div>
+
+            @if (answer.explanation) {
+              <div class="teacher-explanation">
+                <mat-icon>school</mat-icon>
+                <p><strong>Explication de l’enseignant :</strong> {{ answer.explanation }}</p>
+              </div>
+            }
+
+            @if (!answer.correct && isStudent()) {
+              <app-explanation-panel [attemptId]="attempt()!.id" [questionId]="answer.questionId" />
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

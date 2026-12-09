@@ -1,0 +1,22 @@
+meta {
+  name: Explanation with teacher token is forbidden
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/ai/attempts/{{attemptId}}/questions/{{seedFailedQuestionId}}/explanation
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{teacherToken}}
+  Accept: text/event-stream
+}
+
+tests {
+  test("teacher role gives 403", function() {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

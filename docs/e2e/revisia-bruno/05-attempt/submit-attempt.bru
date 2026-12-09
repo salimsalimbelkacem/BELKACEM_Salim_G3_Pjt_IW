@@ -1,0 +1,42 @@
+meta {
+  name: Submit attempt on seeded quiz
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/attempts
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{studentToken}}
+}
+
+body:json {
+  {
+    "quizId": "{{seedQuizId}}",
+    "answers": [
+      { "questionId": "00713b02-2c43-36ec-8fe0-3dba087fcf99", "answerId": "d5ba0fc9-1797-313b-9f86-da28fbabd17b" },
+      { "questionId": "77607b15-3d23-3abd-9796-acf2ef86e1e4", "answerId": "a62613ff-f39d-30e4-9007-d585a1110dec" },
+      { "questionId": "4c95f554-fad7-37c0-9c25-e7b88b91d871", "answerId": "549956fe-0e6e-34c7-b4b1-a7260ffb13a4" },
+      { "questionId": "d32cbd43-326c-38ed-8635-c3ccf7ec5381", "answerId": "2e58957f-66b2-397d-9cdb-777b5cbedc9d" },
+      { "questionId": "89411aa4-daf7-30f3-9c95-9cbfcf0b7fb5", "answerId": "4fcb8e73-bc9a-33d5-b119-c4c881fe88e1" }
+    ]
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  bru.setVar("attemptId", body.id);
+}
+
+tests {
+  test("attempt scored immediately", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().score).to.be.a("number");
+    expect(res.getBody().answers).to.have.length(5);
+  });
+}

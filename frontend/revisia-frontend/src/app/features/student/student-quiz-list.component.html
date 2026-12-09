@@ -1,0 +1,84 @@
+<section class="page">
+  <header class="hero surface-card">
+    <div class="hero-copy">
+      <p class="eyebrow">Étudiant · Catalogue</p>
+      <h1 class="page-title">Quiz publiés</h1>
+      <p class="page-subtitle">Choisissez un sujet, répondez aux questions et recevez votre score immédiatement. Les réponses incorrectes peuvent être expliquées par l’IA.</p>
+    </div>
+    <img src="/assets/revisia-hero.svg" alt="Illustration d’un cours transformé en quiz" />
+  </header>
+
+  <div class="filters surface-card">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Rechercher un quiz</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="searchControl" placeholder="Ex. réseaux, grammaire, géographie…" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="difficulty-field">
+      <mat-label>Difficulté</mat-label>
+      <mat-select [value]="difficulty()" (selectionChange)="onDifficultyChange($event.value)">
+        <mat-option value="">Toutes</mat-option>
+        <mat-option value="EASY">Facile</mat-option>
+        <mat-option value="MEDIUM">Moyen</mat-option>
+        <mat-option value="HARD">Difficile</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button mat-stroked-button type="button" (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon>
+      Réinitialiser
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-block"><mat-spinner diameter="44" /></div>
+  } @else if (error()) {
+    <div class="error-box" role="alert">{{ error() }}</div>
+    <div class="actions-end" style="margin-top: 16px">
+      <button mat-flat-button color="primary" type="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (quizzes()?.content?.length) {
+    <div class="grid cards-grid">
+      @for (quiz of quizzes()!.content; track quiz.id) {
+        <mat-card appearance="outlined" class="quiz-card">
+          <mat-card-content>
+            <div class="card-top">
+              <span class="pill" [class]="quiz.difficulty.toLowerCase()">{{ difficultyLabel(quiz.difficulty) }}</span>
+              <span class="pill published">Publié</span>
+            </div>
+            <h3>{{ quiz.title }}</h3>
+            <p class="muted description">{{ quiz.description || 'Aucune description.' }}</p>
+            <div class="meta">
+              <span><mat-icon>quiz</mat-icon>{{ quiz.questionCount }} questions</span>
+              @if (quiz.publishedAt) {
+                <span><mat-icon>publish</mat-icon>{{ quiz.publishedAt | date: 'd MMM y' }}</span>
+              }
+            </div>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <a mat-flat-button color="primary" [routerLink]="['/student/quizzes', quiz.id]">
+              <mat-icon>play_arrow</mat-icon>
+              Commencer
+            </a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+    <mat-paginator
+      [length]="quizzes()!.totalElements"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[12, 24, 48]"
+      (page)="pageChanged($event)"
+      aria-label="Pagination du catalogue"
+    />
+  } @else {
+    <div class="empty-state">
+      <mat-icon>search_off</mat-icon>
+      <div>
+        <h3>Aucun quiz trouvé</h3>
+        <p class="muted">Essayez un autre mot-clé ou une autre difficulté.</p>
+      </div>
+      <button mat-flat-button color="primary" type="button" (click)="clearFilters()">Effacer les filtres</button>
+    </div>
+  }
+</section>

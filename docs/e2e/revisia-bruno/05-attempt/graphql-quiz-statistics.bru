@@ -1,0 +1,30 @@
+meta {
+  name: Teacher quiz statistics (GraphQL)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/graphql/attempts
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:json {
+  {
+    "query": "query Stats($quizId: ID!) { quizStatistics(quizId: $quizId) { quizId attemptCount studentCount averageScore mostFailedQuestions { questionId failureCount failureRate } } }",
+    "variables": { "quizId": "{{seedQuizId}}" }
+  }
+}
+
+tests {
+  test("GraphQL statistics readable", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.quizStatistics.quizId).to.equal(bru.getVar("seedQuizId"));
+  });
+}

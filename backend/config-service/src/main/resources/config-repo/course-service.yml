@@ -1,0 +1,48 @@
+server:
+  port: 8082
+  tomcat:
+    max-swallow-size: 12MB
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:revisia}?currentSchema=course
+  jpa:
+    properties:
+      hibernate:
+        default_schema: course
+  flyway:
+    schemas: course
+    default-schema: course
+    create-schemas: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  graphql:
+    path: /graphql/courses
+    graphiql:
+      enabled: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  internal:
+    secret: ${INTERNAL_SECRET:change-me-revisia-internal-secret}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+  course:
+    storage-root: ${COURSE_STORAGE_ROOT:./data/courses}
+    max-file-size: 10MB
+    max-pages: 100
+    max-extracted-characters: 200000
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.flywaydb: INFO
+    org.springframework.graphql: INFO

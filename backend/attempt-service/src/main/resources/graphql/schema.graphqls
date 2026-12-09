@@ -1,0 +1,66 @@
+type AttemptAnswer {
+    questionId: ID!
+    prompt: String!
+    position: Int!
+    selectedAnswerId: ID!
+    selectedAnswerText: String!
+    correctAnswerId: ID!
+    correctAnswerText: String!
+    explanation: String
+    correct: Boolean!
+}
+
+type Attempt {
+    id: ID!
+    quizId: ID!
+    courseId: ID!
+    quizOwnerId: ID!
+    studentId: ID!
+    quizTitle: String!
+    totalQuestions: Int!
+    correctAnswers: Int!
+    score: Float!
+    submittedAt: String!
+    answers: [AttemptAnswer!]!
+}
+
+type AttemptSummary {
+    id: ID!
+    quizId: ID!
+    quizTitle: String!
+    totalQuestions: Int!
+    correctAnswers: Int!
+    score: Float!
+    submittedAt: String!
+}
+
+type AttemptPage {
+    content: [AttemptSummary!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+}
+
+type FailedQuestion {
+    questionId: ID!
+    prompt: String!
+    failureCount: Int!
+    failureRate: Float!
+}
+
+type QuizStatistics {
+    quizId: ID!
+    quizTitle: String!
+    attemptCount: Int!
+    studentCount: Int!
+    averageScore: Float!
+    mostFailedQuestions: [FailedQuestion!]!
+}
+
+type Query {
+    myAttempts(page: Int = 0, size: Int = 20, quizId: ID): AttemptPage!
+    attempt(id: ID!): Attempt
+    quizAttempts(quizId: ID!, page: Int = 0, size: Int = 20): AttemptPage!
+    quizStatistics(quizId: ID!): QuizStatistics!
+}

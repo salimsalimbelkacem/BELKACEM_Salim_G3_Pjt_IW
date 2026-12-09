@@ -1,0 +1,30 @@
+meta {
+  name: GraphQL my courses
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/graphql/courses
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{teacherToken}}
+}
+
+body:json {
+  {
+    "query": "query List($page: Int!, $size: Int!) { myCourses(page: $page, size: $size) { totalElements content { id title pageCount } } }",
+    "variables": { "page": 0, "size": 5 }
+  }
+}
+
+tests {
+  test("myCourses returns a page", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.myCourses.totalElements).to.be.a("number");
+  });
+}
