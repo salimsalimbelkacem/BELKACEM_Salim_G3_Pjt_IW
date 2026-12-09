@@ -6,6 +6,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of, switchMap } from 'rxjs';
 import { AttemptApiService } from '../../core/api/attempt-api.service';
@@ -24,6 +25,7 @@ import { formatScore } from '../../shared/format';
     MatIconModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
+    MatTableModule,
     RouterLink,
   ],
   templateUrl: './teacher-dashboard.component.html',
@@ -45,6 +47,9 @@ export class TeacherDashboardComponent {
   readonly difficultyLabel = difficultyLabel;
   readonly statusLabel = statusLabel;
   readonly formatScore = formatScore;
+  readonly quizColumns = ['title', 'status', 'questions', 'action'];
+  readonly courseColumns = ['title', 'pages', 'action'];
+  readonly statColumns = ['quiz', 'average', 'attempts', 'action'];
 
   readonly publishedCount = computed(
     () => this.quizzes()?.content.filter((quiz) => quiz.status === 'PUBLISHED').length ?? 0,

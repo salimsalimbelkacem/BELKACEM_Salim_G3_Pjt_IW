@@ -1,6 +1,6 @@
 <section class="page">
   <a mat-button routerLink="/teacher/courses">
-    <mat-icon>arrow_back</mat-icon>
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
     Tous mes cours
   </a>
 
@@ -15,13 +15,12 @@
         <h1 class="page-title">{{ course()!.title }}</h1>
         <p class="page-subtitle">{{ course()!.description || 'Aucune description.' }}</p>
         <div class="meta-line">
-          <span><mat-icon>picture_as_pdf</mat-icon>{{ course()!.originalFilename }}</span>
-          <span><mat-icon>auto_stories</mat-icon>{{ course()!.pageCount }} pages</span>
-          <span><mat-icon>data_object</mat-icon>{{ formatFileSize(course()!.fileSize) }}</span>
-          <span><mat-icon>calendar_today</mat-icon>{{ course()!.createdAt | date: 'd MMMM y' }}</span>
+          <span><mat-icon aria-hidden="true">picture_as_pdf</mat-icon>{{ course()!.originalFilename }}</span>
+          <span><mat-icon aria-hidden="true">auto_stories</mat-icon>{{ course()!.pageCount }} pages</span>
+          <span><mat-icon aria-hidden="true">data_object</mat-icon>{{ formatFileSize(course()!.fileSize) }}</span>
+          <span><mat-icon aria-hidden="true">calendar_today</mat-icon>{{ course()!.createdAt | date: 'd MMMM y' }}</span>
         </div>
       </div>
-      <img class="hero-thumb" src="/assets/revisia-hero.svg" alt="Illustration RévisIA" />
     </header>
 
     @if (error()) {
@@ -32,7 +31,7 @@
       <mat-card appearance="outlined" class="panel generate-panel">
         <mat-card-header>
           <mat-card-title>
-            <span class="title-line"><mat-icon>auto_awesome</mat-icon>Générer un quiz</span>
+            <span class="title-line"><mat-icon aria-hidden="true">auto_awesome</mat-icon>Générer un quiz</span>
           </mat-card-title>
           <mat-card-subtitle>L’IA prépare un brouillon. Rien n’est visible par les étudiants avant votre publication.</mat-card-subtitle>
         </mat-card-header>
@@ -65,28 +64,14 @@
               @if (generating()) {
                 <mat-spinner diameter="18" />
               } @else {
-                <mat-icon>bolt</mat-icon>
+                <mat-icon aria-hidden="true">bolt</mat-icon>
               }
-              Lancer la génération
+              Générer le brouillon du quiz
             </button>
           </form>
 
           @if (currentJob()) {
-            <div class="job-box" role="status">
-              <div class="job-head">
-                <strong>Génération {{ statusLabel(currentJob()!.status) }}</strong>
-                <span class="pill" [class.pending]="currentJob()!.status === 'PENDING'" [class.success]="currentJob()!.status === 'COMPLETED'" [class.failed]="currentJob()!.status === 'FAILED'">
-                  {{ statusLabel(currentJob()!.status) }}
-                </span>
-              </div>
-              @if (currentJob()!.status === 'PENDING') {
-                <mat-progress-bar mode="indeterminate" />
-                <p class="muted">L’IA lit le cours et prépare les questions…</p>
-              }
-              @if (currentJob()!.error) {
-                <p class="muted">{{ currentJob()!.error }}</p>
-              }
-            </div>
+            <app-job-status [status]="currentJob()!.status" [error]="currentJob()!.error" />
           }
 
           @if (jobError()) {
@@ -95,7 +80,7 @@
 
           @if (lastGeneration()?.status === 'COMPLETED') {
             <div class="success-box">
-              <mat-icon>check_circle</mat-icon>
+              <mat-icon aria-hidden="true">check_circle</mat-icon>
               <div>
                 <strong>Brouillon prêt</strong>
                 <p>Relisez, corrigez puis publiez le quiz.</p>
@@ -128,7 +113,7 @@
             </div>
           } @else {
             <div class="empty-mini">
-              <mat-icon>quiz</mat-icon>
+              <mat-icon aria-hidden="true">quiz</mat-icon>
               <p class="muted">Aucun quiz pour ce cours. Lancez une génération pour créer le premier brouillon.</p>
             </div>
           }

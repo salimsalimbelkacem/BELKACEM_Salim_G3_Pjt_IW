@@ -6,7 +6,7 @@
       <p class="page-subtitle">Relisez les brouillons générés, corrigez-les, puis publiez-les pour vos étudiants.</p>
     </div>
     <a mat-flat-button color="primary" routerLink="/teacher/courses">
-      <mat-icon>add</mat-icon>
+      <mat-icon aria-hidden="true">add</mat-icon>
       Nouveau quiz depuis un cours
     </a>
   </header>
@@ -20,7 +20,7 @@
         <mat-option value="PUBLISHED">Publiés</mat-option>
       </mat-select>
     </mat-form-field>
-    <span class="muted">{{ quizzes()?.totalElements ?? 0 }} quiz</span>
+    <span class="muted">{{ quizzes()?.totalElements ?? 0 }} quiz au total</span>
   </div>
 
   @if (loading()) {
@@ -31,40 +31,75 @@
       <button mat-flat-button color="primary" type="button" (click)="load()">Réessayer</button>
     </div>
   } @else if (quizzes()?.content?.length) {
-    <div class="grid cards-grid">
-      @for (quiz of quizzes()!.content; track quiz.id) {
-        <mat-card appearance="outlined" class="quiz-card">
-          <mat-card-content>
-            <div class="card-top">
-              <span class="pill" [class]="quiz.difficulty.toLowerCase()">{{ difficultyLabel(quiz.difficulty) }}</span>
-              <span class="pill" [class.published]="quiz.status === 'PUBLISHED'" [class.draft]="quiz.status === 'DRAFT'">
-                {{ statusLabel(quiz.status) }}
-              </span>
-            </div>
-            <h3>{{ quiz.title }}</h3>
-            <p class="muted description">{{ quiz.description || 'Aucune description.' }}</p>
-            <div class="meta">
-              <span><mat-icon>quiz</mat-icon>{{ quiz.questionCount }} questions</span>
-              <span><mat-icon>calendar_today</mat-icon>{{ quiz.createdAt | date: 'd MMM y' }}</span>
-              @if (quiz.publishedAt) {
-                <span><mat-icon>publish</mat-icon>{{ quiz.publishedAt | date: 'd MMM y' }}</span>
-              }
-            </div>
-          </mat-card-content>
-          <mat-card-actions align="end">
-            @if (quiz.status === 'PUBLISHED') {
-              <a mat-stroked-button [routerLink]="['/teacher/quizzes', quiz.id, 'statistics']">
-                <mat-icon>insights</mat-icon>
-                Statistiques
-              </a>
+    <div class="table-wrap surface-card">
+      <table mat-table [dataSource]="sortedQuizzes()" class="quiz-table" aria-label="Mes quiz">
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>
+            <button mat-button type="button" class="sort-button" (click)="toggleSort('title')">
+              Titre <mat-icon aria-hidden="true">{{ sortIcon('title') }}</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let quiz">
+            <strong>{{ quiz.title }}</strong>
+            @if (quiz.description) {
+              <span class="cell-sub">{{ quiz.description }}</span>
             }
-            <a mat-flat-button color="primary" [routerLink]="['/teacher/quizzes', quiz.id]">
-              <mat-icon>{{ quiz.status === 'PUBLISHED' ? 'visibility' : 'edit' }}</mat-icon>
-              {{ quiz.status === 'PUBLISHED' ? 'Voir' : 'Relire' }}
-            </a>
-          </mat-card-actions>
-        </mat-card>
-      }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="difficulty">
+          <th mat-header-cell *matHeaderCellDef>Difficulté</th>
+          <td mat-cell *matCellDef="let quiz">{{ difficultyLabel(quiz.difficulty) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let quiz">
+            <span class="pill" [class.published]="quiz.status === 'PUBLISHED'" [class.draft]="quiz.status === 'DRAFT'">
+              {{ statusLabel(quiz.status) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="questionCount">
+          <th mat-header-cell *matHeaderCellDef>
+            <button mat-button type="button" class="sort-button" (click)="toggleSort('questionCount')">
+              Questions <mat-icon aria-hidden="true">{{ sortIcon('questionCount') }}</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let quiz">{{ quiz.questionCount }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>
+            <button mat-button type="button" class="sort-button" (click)="toggleSort('createdAt')">
+              Créé le <mat-icon aria-hidden="true">{{ sortIcon('createdAt') }}</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let quiz">{{ quiz.createdAt | date: 'd MMM y' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Actions</span></th>
+          <td mat-cell *matCellDef="let quiz">
+            <span class="row-actions">
+              @if (quiz.status === 'PUBLISHED') {
+                <a mat-stroked-button [routerLink]="['/teacher/quizzes', quiz.id, 'statistics']">
+                  <mat-icon aria-hidden="true">insights</mat-icon>
+                  Statistiques
+                </a>
+              }
+              <a mat-flat-button color="primary" [routerLink]="['/teacher/quizzes', quiz.id]">
+                <mat-icon aria-hidden="true">{{ quiz.status === 'PUBLISHED' ? 'visibility' : 'edit' }}</mat-icon>
+                {{ quiz.status === 'PUBLISHED' ? 'Voir le détail' : 'Relire le brouillon' }}
+              </a>
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
     </div>
     <mat-paginator
       [length]="quizzes()!.totalElements"
@@ -76,9 +111,9 @@
     />
   } @else {
     <div class="empty-state">
-      <mat-icon>quiz</mat-icon>
+      <mat-icon aria-hidden="true">quiz</mat-icon>
       <div>
-        <h3>Aucun quiz ici</h3>
+        <h2>Aucun quiz ici</h2>
         <p class="muted">Importez un cours puis lancez une génération pour créer un brouillon.</p>
       </div>
       <a mat-flat-button color="primary" routerLink="/teacher/courses">Importer un cours</a>

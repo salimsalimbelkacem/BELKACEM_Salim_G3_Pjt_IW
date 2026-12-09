@@ -15,7 +15,7 @@
 }
 
 .question-card {
-  border-radius: 22px;
+  border-radius: var(--radius-card);
 }
 
 .question-card mat-card-title {
@@ -35,7 +35,7 @@
   place-items: center;
   border-radius: 50%;
   color: #fff;
-  background: var(--revisia-primary);
+  background: var(--accent);
   font-weight: 800;
 }
 
@@ -48,8 +48,8 @@
 .answer-option {
   display: block;
   padding: 13px 14px;
-  border: 1px solid var(--revisia-border);
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
@@ -81,7 +81,7 @@
 }
 
 .progress-line span {
-  color: var(--revisia-primary);
+  color: var(--accent);
   font-weight: 800;
 }
 

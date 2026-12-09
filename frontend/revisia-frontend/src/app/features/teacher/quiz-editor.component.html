@@ -1,6 +1,6 @@
 <section class="page">
   <a mat-button routerLink="/teacher/quizzes">
-    <mat-icon>arrow_back</mat-icon>
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
     Tous mes quiz
   </a>
 
@@ -24,16 +24,16 @@
       <div class="toolbar-row">
         @if (isPublished()) {
           <a mat-flat-button color="primary" [routerLink]="['/teacher/quizzes', quiz()!.id, 'statistics']">
-            <mat-icon>insights</mat-icon>
+            <mat-icon aria-hidden="true">insights</mat-icon>
             Voir les statistiques
           </a>
         } @else {
           <button mat-flat-button color="primary" type="button" (click)="publish()" [disabled]="saving()">
-            <mat-icon>publish</mat-icon>
-            Publier
+            <mat-icon aria-hidden="true">publish</mat-icon>
+            Publier le quiz
           </button>
           <button mat-stroked-button color="warn" type="button" (click)="deleteQuiz()" [disabled]="saving()">
-            <mat-icon>delete</mat-icon>
+            <mat-icon aria-hidden="true">delete</mat-icon>
             Supprimer
           </button>
         }
@@ -46,7 +46,7 @@
 
     @if (isPublished()) {
       <div class="info-banner">
-        <mat-icon>lock</mat-icon>
+        <mat-icon aria-hidden="true">lock</mat-icon>
         <p>Ce quiz est publié et immutable. Les étudiants peuvent le passer ; vous pouvez consulter ses statistiques.</p>
       </div>
     }
@@ -66,7 +66,7 @@
           </div>
           @if (isDraft()) {
             <button mat-flat-button color="primary" type="button" (click)="openQuestionDialog()" [disabled]="saving()">
-              <mat-icon>add</mat-icon>
+              <mat-icon aria-hidden="true">add</mat-icon>
               Ajouter une question
             </button>
           }
@@ -84,10 +84,10 @@
                   @if (isDraft()) {
                     <span class="spacer"></span>
                     <button mat-icon-button type="button" (click)="openQuestionDialog(question)" aria-label="Modifier la question">
-                      <mat-icon>edit</mat-icon>
+                      <mat-icon aria-hidden="true">edit</mat-icon>
                     </button>
                     <button mat-icon-button color="warn" type="button" (click)="deleteQuestion(question)" aria-label="Supprimer la question">
-                      <mat-icon>delete_outline</mat-icon>
+                      <mat-icon aria-hidden="true">delete_outline</mat-icon>
                     </button>
                   }
                 </mat-card-header>
@@ -98,7 +98,7 @@
                   <div class="answers">
                     @for (answer of question.answers; track answer.id) {
                       <div class="answer" [class.correct]="answer.correct">
-                        <mat-icon>{{ answer.correct ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                        <mat-icon aria-hidden="true">{{ answer.correct ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
                         <span>{{ answer.text }}</span>
                         @if (answer.correct) {
                           <span class="pill success">Bonne réponse</span>
@@ -140,7 +140,7 @@
                   <textarea matInput rows="4" formControlName="description"></textarea>
                 </mat-form-field>
                 <button mat-flat-button color="primary" type="submit" [disabled]="saving() || metadataForm.invalid">
-                  <mat-icon>save</mat-icon>
+                  <mat-icon aria-hidden="true">save</mat-icon>
                   Enregistrer
                 </button>
               </form>
@@ -161,15 +161,15 @@
           <mat-card-content>
             <ul>
               <li [class.done]="quiz()!.questionCount >= 5">
-                <mat-icon>{{ quiz()!.questionCount >= 5 ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                <mat-icon aria-hidden="true">{{ quiz()!.questionCount >= 5 ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
                 Au moins 5 questions ({{ quiz()!.questionCount }})
               </li>
               <li class="done">
-                <mat-icon>check_circle</mat-icon>
+                <mat-icon aria-hidden="true">check_circle</mat-icon>
                 Une seule bonne réponse par question
               </li>
               <li>
-                <mat-icon>info</mat-icon>
+                <mat-icon aria-hidden="true">info</mat-icon>
                 Le quiz devient immutable après publication
               </li>
             </ul>

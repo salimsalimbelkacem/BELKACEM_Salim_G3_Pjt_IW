@@ -10,9 +10,9 @@
   <mat-card appearance="outlined" class="upload-card">
     <mat-card-header>
       <mat-card-title>
-        <span class="title-line"><mat-icon>upload_file</mat-icon>Importer un PDF</span>
+        <span class="title-line"><mat-icon aria-hidden="true">upload_file</mat-icon>Importer un PDF</span>
       </mat-card-title>
-      <mat-card-subtitle>10 Mo maximum · texte extractible requis</mat-card-subtitle>
+      <mat-card-subtitle>Formats acceptés : PDF uniquement · 10 Mo maximum · texte extractible requis</mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>
       <form [formGroup]="form" (ngSubmit)="submit()" class="upload-form" novalidate>
@@ -26,14 +26,14 @@
           (dragover)="$event.preventDefault()"
           (drop)="onDrop($event)"
         >
-          <mat-icon>{{ selectedFile() ? 'picture_as_pdf' : 'cloud_upload' }}</mat-icon>
+          <mat-icon aria-hidden="true">{{ selectedFile() ? 'picture_as_pdf' : 'cloud_upload' }}</mat-icon>
           @if (selectedFile()) {
             <div>
               <strong>{{ selectedFile()!.name }}</strong>
-              <span>{{ formatFileSize(selectedFile()!.size) }}</span>
+              <span>{{ formatFileSize(selectedFile()!.size) }} — prêt à importer</span>
             </div>
-            <button mat-icon-button type="button" (click)="clearFile()" aria-label="Retirer le fichier">
-              <mat-icon>close</mat-icon>
+            <button mat-icon-button type="button" (click)="clearFile()" aria-label="Retirer le fichier sélectionné">
+              <mat-icon aria-hidden="true">close</mat-icon>
             </button>
           } @else {
             <div>
@@ -42,8 +42,8 @@
             </div>
           }
           <button mat-stroked-button color="primary" type="button" (click)="fileInput.click()">
-            <mat-icon>folder_open</mat-icon>
-            Choisir un PDF
+            <mat-icon aria-hidden="true">folder_open</mat-icon>
+            Choisir un fichier PDF
           </button>
           <input #fileInput type="file" accept="application/pdf,.pdf" hidden (change)="onFileSelected($event)" />
         </div>
@@ -67,7 +67,7 @@
             @if (uploading()) {
               <mat-spinner diameter="18" />
             } @else {
-              <mat-icon>upload</mat-icon>
+              <mat-icon aria-hidden="true">upload</mat-icon>
             }
             Importer le cours
           </button>
@@ -84,30 +84,56 @@
   @if (loading()) {
     <div class="loading-block"><mat-spinner diameter="44" /></div>
   } @else if (courses()?.content?.length) {
-    <div class="grid cards-grid">
-      @for (course of courses()!.content; track course.id) {
-        <mat-card appearance="outlined" class="course-card">
-          <mat-card-content>
-            <div class="course-icon"><mat-icon>picture_as_pdf</mat-icon></div>
-            <h3>{{ course.title }}</h3>
-            <p class="muted file-name">{{ course.originalFilename }}</p>
-            @if (course.description) {
-              <p class="description">{{ course.description }}</p>
-            }
-            <div class="meta">
-              <span><mat-icon>auto_stories</mat-icon>{{ course.pageCount }} pages</span>
-              <span><mat-icon>data_object</mat-icon>{{ formatFileSize(course.fileSize) }}</span>
-              <span><mat-icon>calendar_today</mat-icon>{{ course.createdAt | date: 'd MMM y' }}</span>
-            </div>
-          </mat-card-content>
-          <mat-card-actions align="end">
+    <div class="table-wrap surface-card">
+      <table mat-table [dataSource]="sortedCourses()" class="course-table" aria-label="Cours importés">
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>
+            <button mat-button type="button" class="sort-button" (click)="toggleSort('title')">
+              Titre <mat-icon aria-hidden="true">{{ sortIcon('title') }}</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let course">
+            <strong>{{ course.title }}</strong>
+            <span class="cell-sub">{{ course.originalFilename }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="pages">
+          <th mat-header-cell *matHeaderCellDef>
+            <button mat-button type="button" class="sort-button" (click)="toggleSort('pageCount')">
+              Pages <mat-icon aria-hidden="true">{{ sortIcon('pageCount') }}</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let course">{{ course.pageCount }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="size">
+          <th mat-header-cell *matHeaderCellDef>Taille</th>
+          <td mat-cell *matCellDef="let course">{{ formatFileSize(course.fileSize) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>
+            <button mat-button type="button" class="sort-button" (click)="toggleSort('createdAt')">
+              Importé le <mat-icon aria-hidden="true">{{ sortIcon('createdAt') }}</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let course">{{ course.createdAt | date: 'd MMM y' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Action</span></th>
+          <td mat-cell *matCellDef="let course">
             <a mat-flat-button color="primary" [routerLink]="['/teacher/courses', course.id]">
-              <mat-icon>quiz</mat-icon>
+              <mat-icon aria-hidden="true">quiz</mat-icon>
               Générer un quiz
             </a>
-          </mat-card-actions>
-        </mat-card>
-      }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
     </div>
     <mat-paginator
       [length]="courses()!.totalElements"
@@ -119,9 +145,9 @@
     />
   } @else {
     <div class="empty-state">
-      <mat-icon>school</mat-icon>
+      <mat-icon aria-hidden="true">school</mat-icon>
       <div>
-        <h3>Aucun cours pour le moment</h3>
+        <h2>Aucun cours pour le moment</h2>
         <p class="muted">Importez votre premier PDF ci-dessus pour démarrer.</p>
       </div>
     </div>

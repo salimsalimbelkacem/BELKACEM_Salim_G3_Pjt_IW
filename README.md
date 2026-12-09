@@ -191,7 +191,7 @@ npm install
 npm start
 ```
 
-`npm start` uses `proxy.conf.json` to forward `/api`, `/graphql` and `/ws` to the gateway on `http://localhost:8080`. JWTs are stored in `localStorage` (see Security notes). AI explanations are consumed with `fetch` streaming because `EventSource` cannot send the `Authorization` header. The integrated multimedia asset is `public/assets/revisia-hero.svg`, used on the login and catalogue screens.
+`npm start` uses `proxy.conf.json` to forward `/api`, `/graphql` and `/ws` to the gateway on `http://localhost:8080`. JWTs are stored in `localStorage` (see Security notes). AI explanations are consumed with `fetch` streaming because `EventSource` cannot send the `Authorization` header. The UI follows a token-based design system (`src/styles.scss`): one warm accent hue, light/dark themes (system default, persisted toggle in the shell, token pairs verified ≥ 4.5:1 in both themes), Source Sans 3 + Fraunces type, tables for structured data, and no decorative gradients/hero imagery inside the app (the SVG asset is used only as the favicon).
 
 Frontend tests (Vitest):
 
@@ -376,7 +376,7 @@ cd ../frontend/revisia-frontend
 npm test
 ```
 
-The backend suite contains 74 tests and the frontend suite contains 11 tests. The auth-service tests cover registration, duplicate detection, login, JWT claims and role filtering. The course-service tests cover PDF extraction limits, upload validation, metadata normalization, storage cleanup and internal text reads. The quiz-service tests cover answer validation, publication rules, ownership checks, generated-result persistence, idempotent completion, Rabbit listener error handling and the synchronous gRPC fallback. The attempt-service tests cover scoring, duplicate and missing answer rejection, published-only submission, student/teacher ownership, teacher statistics and internal explanation-context authorization. The ai-service tests cover OpenAI request/stream parsing, strict output validation, mock generation, provider retry/fallback, generation orchestration, sanitized failures, explanation auditing and correct-question rejection.
+The backend suite contains 74 tests and the frontend suite contains 13 tests. The auth-service tests cover registration, duplicate detection, login, JWT claims and role filtering. The course-service tests cover PDF extraction limits, upload validation, metadata normalization, storage cleanup and internal text reads. The quiz-service tests cover answer validation, publication rules, ownership checks, generated-result persistence, idempotent completion, Rabbit listener error handling and the synchronous gRPC fallback. The attempt-service tests cover scoring, duplicate and missing answer rejection, published-only submission, student/teacher ownership, teacher statistics and internal explanation-context authorization. The ai-service tests cover OpenAI request/stream parsing, strict output validation, mock generation, provider retry/fallback, generation orchestration, sanitized failures, explanation auditing and correct-question rejection.
 
 ### End-to-end checks
 

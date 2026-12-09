@@ -7,7 +7,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSliderModule } from '@angular/material/slider';
@@ -18,6 +17,7 @@ import { QuizApiService } from '../../core/api/quiz-api.service';
 import { Course, Difficulty, GenerateQuizResponse, GenerationJob, QuizSummary, difficultyLabel, statusLabel } from '../../core/api/api.models';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { formatFileSize } from '../../shared/format';
+import { JobStatusComponent } from '../../shared/job-status.component';
 
 @Component({
   selector: 'app-teacher-course-detail',
@@ -29,11 +29,11 @@ import { formatFileSize } from '../../shared/format';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
-    MatProgressBarModule,
     MatProgressSpinnerModule,
     MatSelectModule,
     MatSliderModule,
     RouterLink,
+    JobStatusComponent,
   ],
   templateUrl: './teacher-course-detail.component.html',
   styleUrl: './teacher-course-detail.component.scss',

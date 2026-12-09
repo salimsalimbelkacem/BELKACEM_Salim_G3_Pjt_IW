@@ -49,6 +49,7 @@ Offline demo without an OpenAI key: `AI_PROVIDER=mock` (deterministic cloze gene
 - **Security:** gateway validates JWT and propagates `X-User-*` + `X-Gateway-Secret`; services never trust client headers; `/internal/**` requires `X-Internal-Secret` and is not gateway-routed.
 - **Async generation:** `202` + job polling; RabbitMQ primary, typed gRPC `GenerateQuiz` fallback when the broker is unavailable; WebSocket push is a bonus, polling is the guarantee.
 - **Streaming:** SSE via `fetch` (keeps the `Authorization` header); parser in `core/api/explanation.service.ts`; abort on unmount.
+- **Theming:** token layer in `src/styles.scss` (`[data-theme="dark"]` overrides); theme preference (`revisia.theme`) is stored separately from the auth token (`revisia.session`) — a lost UI preference is harmless, a stolen session is not; pre-paint init in `public/assets/theme-init.js` avoids a theme flash; all text/surface token pairs pass WCAG 4.5:1 in both themes.
 - **Seeding:** idempotent `DataSeeder`s gated by `SEED_ENABLED`, deterministic UUIDs (`nameUUIDFromBytes("revisia:<entity>:<index>")`) so services can reference each other without shared DB access.
 
 ## Known environment limits (documented, not hidden)

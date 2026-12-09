@@ -6,7 +6,7 @@
       <p class="page-subtitle">Retrouvez vos scores et rouvrez une tentative pour revoir chaque correction.</p>
     </div>
     <a mat-flat-button color="primary" routerLink="/student/catalog">
-      <mat-icon>library_books</mat-icon>
+      <mat-icon aria-hidden="true">library_books</mat-icon>
       Passer un nouveau quiz
     </a>
   </header>
@@ -19,28 +19,55 @@
       <button mat-flat-button color="primary" type="button" (click)="load()">Réessayer</button>
     </div>
   } @else if (attempts()?.content?.length) {
-    <div class="grid cards-grid">
-      @for (attempt of attempts()!.content; track attempt.id) {
-        <mat-card appearance="outlined" class="attempt-card">
-          <mat-card-content>
-            <div class="card-top">
-              <span class="pill" [class]="scorePillClass(attempt.score)">{{ formatScore(attempt.score) }}</span>
-              <span class="muted">{{ attempt.submittedAt | date: 'd MMM y à HH:mm' }}</span>
-            </div>
-            <h3>{{ attempt.quizTitle }}</h3>
-            <p class="muted">{{ attempt.correctAnswers }} / {{ attempt.totalQuestions }} bonnes réponses</p>
-            <div class="score-track" aria-hidden="true">
-              <span [style.width.%]="attempt.score"></span>
-            </div>
-          </mat-card-content>
-          <mat-card-actions align="end">
+    <div class="table-wrap surface-card">
+      <table mat-table [dataSource]="sortedAttempts()" class="history-table" aria-label="Mes tentatives">
+        <ng-container matColumnDef="quizTitle">
+          <th mat-header-cell *matHeaderCellDef>
+            <button mat-button type="button" class="sort-button" (click)="toggleSort('quizTitle')">
+              Quiz <mat-icon aria-hidden="true">{{ sortIcon('quizTitle') }}</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let attempt"><strong>{{ attempt.quizTitle }}</strong></td>
+        </ng-container>
+
+        <ng-container matColumnDef="score">
+          <th mat-header-cell *matHeaderCellDef>
+            <button mat-button type="button" class="sort-button" (click)="toggleSort('score')">
+              Score <mat-icon aria-hidden="true">{{ sortIcon('score') }}</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let attempt">
+            <span class="pill" [class]="scorePillClass(attempt.score)">{{ formatScore(attempt.score) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="result">
+          <th mat-header-cell *matHeaderCellDef>Bonnes réponses</th>
+          <td mat-cell *matCellDef="let attempt">{{ attempt.correctAnswers }} / {{ attempt.totalQuestions }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="submittedAt">
+          <th mat-header-cell *matHeaderCellDef>
+            <button mat-button type="button" class="sort-button" (click)="toggleSort('submittedAt')">
+              Soumis le <mat-icon aria-hidden="true">{{ sortIcon('submittedAt') }}</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let attempt">{{ attempt.submittedAt | date: 'd MMM y à HH:mm' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Action</span></th>
+          <td mat-cell *matCellDef="let attempt">
             <a mat-flat-button color="primary" [routerLink]="['/student/attempts', attempt.id]">
-              <mat-icon>visibility</mat-icon>
+              <mat-icon aria-hidden="true">visibility</mat-icon>
               Voir le détail
             </a>
-          </mat-card-actions>
-        </mat-card>
-      }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
     </div>
     <mat-paginator
       [length]="attempts()!.totalElements"
@@ -52,9 +79,9 @@
     />
   } @else {
     <div class="empty-state">
-      <mat-icon>history</mat-icon>
+      <mat-icon aria-hidden="true">history</mat-icon>
       <div>
-        <h3>Aucune tentative pour le moment</h3>
+        <h2>Aucune tentative pour le moment</h2>
         <p class="muted">Choisissez un quiz dans le catalogue pour commencer.</p>
       </div>
       <a mat-flat-button color="primary" routerLink="/student/catalog">Voir le catalogue</a>

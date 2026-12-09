@@ -3,15 +3,15 @@
     <div>
       <p class="eyebrow">Enseignant</p>
       <h1 class="page-title">Tableau de bord</h1>
-      <p class="page-subtitle">Vos cours, brouillons à valider et résultats étudiants en un coup d’œil.</p>
+      <p class="page-subtitle">Vos cours, brouillons à valider et résultats étudiants, sans détour.</p>
     </div>
     <div class="toolbar-row">
       <a mat-stroked-button routerLink="/teacher/quizzes">
-        <mat-icon>quiz</mat-icon>
+        <mat-icon aria-hidden="true">quiz</mat-icon>
         Tous mes quiz
       </a>
       <a mat-flat-button color="primary" routerLink="/teacher/courses">
-        <mat-icon>upload_file</mat-icon>
+        <mat-icon aria-hidden="true">upload_file</mat-icon>
         Importer un cours
       </a>
     </div>
@@ -25,116 +25,155 @@
       <button mat-flat-button color="primary" type="button" (click)="load()">Réessayer</button>
     </div>
   } @else {
-    <div class="grid stat-grid" aria-label="Indicateurs">
-      <mat-card appearance="outlined" class="stat-card">
-        <mat-icon>school</mat-icon>
-        <strong>{{ courses()?.totalElements ?? 0 }}</strong>
-        <span>Cours importés</span>
-      </mat-card>
-      <mat-card appearance="outlined" class="stat-card">
-        <mat-icon>quiz</mat-icon>
-        <strong>{{ quizzes()?.totalElements ?? 0 }}</strong>
-        <span>Quiz créés</span>
-      </mat-card>
-      <mat-card appearance="outlined" class="stat-card">
-        <mat-icon>publish</mat-icon>
-        <strong>{{ publishedCount() }}</strong>
-        <span>Publiés</span>
-      </mat-card>
-      <mat-card appearance="outlined" class="stat-card">
-        <mat-icon>edit_note</mat-icon>
-        <strong>{{ draftCount() }}</strong>
-        <span>Brouillons à relire</span>
-      </mat-card>
-      <mat-card appearance="outlined" class="stat-card">
-        <mat-icon>how_to_reg</mat-icon>
-        <strong>{{ totalAttempts() }}</strong>
-        <span>Tentatives</span>
-      </mat-card>
-      <mat-card appearance="outlined" class="stat-card">
-        <mat-icon>insights</mat-icon>
-        <strong>{{ formatScore(weightedAverage()) }}</strong>
-        <span>Moyenne globale</span>
-      </mat-card>
-    </div>
-
     <div class="dashboard-grid">
-      <mat-card appearance="outlined" class="panel">
-        <mat-card-header>
-          <mat-card-title>Quiz récents</mat-card-title>
-          <mat-card-subtitle>Validez les brouillons avant publication</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          @if (recentQuizzes().length) {
-            <div class="list">
-              @for (quiz of recentQuizzes(); track quiz.id) {
-                <a class="row-link" [routerLink]="['/teacher/quizzes', quiz.id]">
-                  <span class="row-main">
-                    <strong>{{ quiz.title }}</strong>
-                    <small>{{ difficultyLabel(quiz.difficulty) }} · {{ quiz.questionCount }} questions</small>
-                  </span>
-                  <span class="pill" [class.published]="quiz.status === 'PUBLISHED'" [class.draft]="quiz.status === 'DRAFT'">
-                    {{ statusLabel(quiz.status) }}
-                  </span>
-                </a>
-              }
-            </div>
-          } @else {
-            <p class="muted">Aucun quiz pour le moment. Importez un cours pour générer votre premier brouillon.</p>
-          }
-        </mat-card-content>
-        <mat-card-actions align="end">
-          <a mat-button color="primary" routerLink="/teacher/quizzes">Voir tout</a>
-        </mat-card-actions>
-      </mat-card>
-
-      <mat-card appearance="outlined" class="panel">
-        <mat-card-header>
-          <mat-card-title>Cours récents</mat-card-title>
-          <mat-card-subtitle>Sources PDF et texte extrait</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          @if (recentCourses().length) {
-            <div class="list">
-              @for (course of recentCourses(); track course.id) {
-                <a class="row-link" [routerLink]="['/teacher/courses', course.id]">
-                  <mat-icon>picture_as_pdf</mat-icon>
-                  <span class="row-main">
-                    <strong>{{ course.title }}</strong>
-                    <small>{{ course.pageCount }} pages · {{ course.originalFilename }}</small>
-                  </span>
-                </a>
-              }
-            </div>
-          } @else {
-            <p class="muted">Aucun cours importé pour le moment.</p>
-          }
-        </mat-card-content>
-        <mat-card-actions align="end">
-          <a mat-button color="primary" routerLink="/teacher/courses">Gérer mes cours</a>
-        </mat-card-actions>
-      </mat-card>
-    </div>
-
-    @if (statistics().length) {
-      <mat-card appearance="outlined" class="panel performance">
-        <mat-card-header>
-          <mat-card-title>Performance des quiz publiés</mat-card-title>
-          <mat-card-subtitle>Moyenne des tentatives par quiz</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="chart-list">
-            @for (stat of statistics(); track stat.quizId) {
-              <a class="chart-row" [routerLink]="['/teacher/quizzes', stat.quizId, 'statistics']">
-                <span class="chart-label">{{ stat.quizTitle }}</span>
-                <mat-progress-bar mode="determinate" [value]="stat.averageScore" />
-                <strong>{{ formatScore(stat.averageScore) }}</strong>
-                <small>{{ stat.attemptCount }} tentatives</small>
-              </a>
+      <div class="main-column">
+        <mat-card appearance="outlined" class="panel">
+          <mat-card-header>
+            <mat-card-title>Quiz récents</mat-card-title>
+            <mat-card-subtitle>Relisez les brouillons avant publication</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (recentQuizzes().length) {
+              <div class="table-wrap">
+                <table mat-table [dataSource]="recentQuizzes()" class="dash-table" aria-label="Quiz récents">
+                  <ng-container matColumnDef="title">
+                    <th mat-header-cell *matHeaderCellDef>Quiz</th>
+                    <td mat-cell *matCellDef="let quiz">
+                      <strong>{{ quiz.title }}</strong>
+                      <span class="cell-sub">{{ difficultyLabel(quiz.difficulty) }}</span>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef>Statut</th>
+                    <td mat-cell *matCellDef="let quiz">
+                      <span class="pill" [class.published]="quiz.status === 'PUBLISHED'" [class.draft]="quiz.status === 'DRAFT'">
+                        {{ statusLabel(quiz.status) }}
+                      </span>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="questions">
+                    <th mat-header-cell *matHeaderCellDef>Questions</th>
+                    <td mat-cell *matCellDef="let quiz">{{ quiz.questionCount }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="action">
+                    <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Action</span></th>
+                    <td mat-cell *matCellDef="let quiz">
+                      <a mat-stroked-button [routerLink]="['/teacher/quizzes', quiz.id]">
+                        {{ quiz.status === 'PUBLISHED' ? 'Voir le détail' : 'Relire le brouillon' }}
+                      </a>
+                    </td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="quizColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: quizColumns"></tr>
+                </table>
+              </div>
+            } @else {
+              <p class="muted">Aucun quiz pour le moment. Importez un cours pour générer votre premier brouillon.</p>
             }
-          </div>
-        </mat-card-content>
-      </mat-card>
-    }
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <a mat-button color="primary" routerLink="/teacher/quizzes">Tous mes quiz</a>
+          </mat-card-actions>
+        </mat-card>
+
+        @if (statistics().length) {
+          <mat-card appearance="outlined" class="panel">
+            <mat-card-header>
+              <mat-card-title>Résultats des quiz publiés</mat-card-title>
+              <mat-card-subtitle>Moyenne de toutes les tentatives, tous quiz publiés confondus</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="table-wrap">
+                <table mat-table [dataSource]="statistics()" class="dash-table" aria-label="Résultats par quiz">
+                  <ng-container matColumnDef="quiz">
+                    <th mat-header-cell *matHeaderCellDef>Quiz</th>
+                    <td mat-cell *matCellDef="let stat"><strong>{{ stat.quizTitle }}</strong></td>
+                  </ng-container>
+                  <ng-container matColumnDef="average">
+                    <th mat-header-cell *matHeaderCellDef>Moyenne</th>
+                    <td mat-cell *matCellDef="let stat">
+                      <span class="avg-cell">
+                        <mat-progress-bar mode="determinate" [value]="stat.averageScore" />
+                        <strong>{{ formatScore(stat.averageScore) }}</strong>
+                      </span>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="attempts">
+                    <th mat-header-cell *matHeaderCellDef>Tentatives</th>
+                    <td mat-cell *matCellDef="let stat">{{ stat.attemptCount }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="action">
+                    <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Action</span></th>
+                    <td mat-cell *matCellDef="let stat">
+                      <a mat-stroked-button [routerLink]="['/teacher/quizzes', stat.quizId, 'statistics']">Statistiques</a>
+                    </td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="statColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: statColumns"></tr>
+                </table>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+
+      <aside class="side-column">
+        <mat-card appearance="outlined" class="panel figures">
+          <mat-card-header>
+            <mat-card-title>Chiffres</mat-card-title>
+            <mat-card-subtitle>Ensemble de vos cours et quiz</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <dl class="figure-list">
+              <div><dt>Cours importés</dt><dd>{{ courses()?.totalElements ?? 0 }}</dd></div>
+              <div><dt>Quiz créés</dt><dd>{{ quizzes()?.totalElements ?? 0 }}</dd></div>
+              <div><dt>Publiés</dt><dd>{{ publishedCount() }}</dd></div>
+              <div><dt>Brouillons à relire</dt><dd>{{ draftCount() }}</dd></div>
+              <div><dt>Tentatives (quiz publiés)</dt><dd>{{ totalAttempts() }}</dd></div>
+              <div><dt>Moyenne — tous quiz publiés</dt><dd>{{ formatScore(weightedAverage()) }}</dd></div>
+            </dl>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card appearance="outlined" class="panel">
+          <mat-card-header>
+            <mat-card-title>Cours récents</mat-card-title>
+            <mat-card-subtitle>Sources PDF importées</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (recentCourses().length) {
+              <div class="table-wrap">
+                <table mat-table [dataSource]="recentCourses()" class="dash-table" aria-label="Cours récents">
+                  <ng-container matColumnDef="title">
+                    <th mat-header-cell *matHeaderCellDef>Cours</th>
+                    <td mat-cell *matCellDef="let course">
+                      <strong>{{ course.title }}</strong>
+                      <span class="cell-sub">{{ course.originalFilename }}</span>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="pages">
+                    <th mat-header-cell *matHeaderCellDef>Pages</th>
+                    <td mat-cell *matCellDef="let course">{{ course.pageCount }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="action">
+                    <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Action</span></th>
+                    <td mat-cell *matCellDef="let course">
+                      <a mat-stroked-button [routerLink]="['/teacher/courses', course.id]">Ouvrir le cours</a>
+                    </td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="courseColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: courseColumns"></tr>
+                </table>
+              </div>
+            } @else {
+              <p class="muted">Aucun cours importé pour le moment.</p>
+            }
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <a mat-button color="primary" routerLink="/teacher/courses">Gérer mes cours</a>
+          </mat-card-actions>
+        </mat-card>
+      </aside>
+    </div>
   }
 </section>

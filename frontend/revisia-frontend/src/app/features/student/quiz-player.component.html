@@ -1,6 +1,6 @@
 <section class="page player-page">
   <a mat-button routerLink="/student/catalog">
-    <mat-icon>arrow_back</mat-icon>
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
     Catalogue
   </a>
 
@@ -35,7 +35,7 @@
                 <span>{{ question.prompt }}</span>
               </mat-card-title>
               @if (selectedAnswer(question.id)) {
-                <span class="pill success"><mat-icon>check</mat-icon>Répondu</span>
+                <span class="pill success"><mat-icon aria-hidden="true">check</mat-icon>Répondu</span>
               }
             </mat-card-header>
             <mat-card-content>
@@ -75,7 +75,7 @@
           @if (submitting()) {
             <mat-spinner diameter="18" />
           } @else {
-            <mat-icon>send</mat-icon>
+            <mat-icon aria-hidden="true">send</mat-icon>
           }
           Soumettre mes réponses
         </button>

@@ -8,9 +8,9 @@
   gap: 12px;
   margin-bottom: 20px;
   padding: 16px 18px;
-  border-radius: 18px;
-  color: var(--revisia-primary-strong);
-  background: var(--revisia-primary-soft);
+  border-radius: var(--radius-card);
+  color: var(--accent-hover);
+  background: var(--accent-soft);
 }
 
 .info-banner p {
@@ -47,7 +47,7 @@
 }
 
 .question-card {
-  border-radius: 20px;
+  border-radius: var(--radius-card);
 }
 
 .question-card mat-card-title {
@@ -66,7 +66,7 @@
   place-items: center;
   border-radius: 50%;
   color: #fff;
-  background: var(--revisia-primary);
+  background: var(--accent);
   font-weight: 800;
 }
 
@@ -76,7 +76,7 @@
 
 .explanation {
   padding: 13px 14px;
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   color: #344054;
   background: #f8fbff;
   line-height: 1.6;
@@ -93,17 +93,17 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid var(--revisia-border);
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
 }
 
 .answer .mat-icon {
-  color: var(--revisia-muted);
+  color: var(--text-secondary);
 }
 
 .answer.correct {
   border-color: #b7e5db;
-  background: var(--revisia-accent-soft);
+  background: var(--success-soft);
 }
 
 .answer.correct .mat-icon {
@@ -115,7 +115,7 @@
 }
 
 .panel {
-  border-radius: 22px;
+  border-radius: var(--radius-card);
 }
 
 .side-column {
@@ -137,7 +137,7 @@
 }
 
 .facts dt {
-  color: var(--revisia-muted);
+  color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -161,11 +161,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--revisia-muted);
+  color: var(--text-secondary);
 }
 
 .checklist li.done {
-  color: var(--revisia-text);
+  color: var(--text-primary);
   font-weight: 700;
 }
 

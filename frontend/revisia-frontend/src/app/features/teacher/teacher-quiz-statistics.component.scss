@@ -2,13 +2,13 @@
   display: grid;
   gap: 6px;
   padding: 20px;
-  border-radius: 20px;
+  border-radius: var(--radius-card);
 }
 
 .stat-card .mat-icon {
   width: 28px;
   height: 28px;
-  color: var(--revisia-primary);
+  color: var(--accent);
   font-size: 28px;
 }
 
@@ -18,7 +18,7 @@
 }
 
 .stat-card span {
-  color: var(--revisia-muted);
+  color: var(--text-secondary);
   font-weight: 700;
 }
 
@@ -30,7 +30,7 @@
 }
 
 .panel {
-  border-radius: 22px;
+  border-radius: var(--radius-card);
 }
 
 .failure-list {
@@ -51,7 +51,7 @@
 }
 
 .failure-row span {
-  color: var(--revisia-muted);
+  color: var(--text-secondary);
   font-size: 0.85rem;
 }
 
@@ -62,18 +62,18 @@
   height: 190px;
   margin-top: 18px;
   padding: 16px 10px 0;
-  border-bottom: 1px solid var(--revisia-border);
+  border-bottom: 1px solid var(--border);
 }
 
 .score-bar {
   flex: 1;
   min-width: 10px;
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--radius-control) 8px 0 0;
   background: #b9c9dc;
 }
 
 .score-bar.good {
-  background: var(--revisia-accent);
+  background: var(--success);
 }
 
 .score-bar.average {
@@ -89,7 +89,7 @@
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 14px;
-  color: var(--revisia-muted);
+  color: var(--text-secondary);
   font-size: 0.82rem;
 }
 
@@ -102,7 +102,7 @@
 }
 
 .chart-legend .good {
-  background: var(--revisia-accent);
+  background: var(--success);
 }
 
 .chart-legend .average {
@@ -122,7 +122,7 @@ strong.average {
 }
 
 strong.low {
-  color: var(--revisia-danger);
+  color: var(--error);
 }
 
 .attempts-panel {

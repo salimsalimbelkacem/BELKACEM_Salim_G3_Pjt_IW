@@ -34,4 +34,4 @@ npm test      # Vitest unit tests (single run)
 - Required screens: `LoginComponent`, `TeacherCourseUploadComponent`, `QuizEditorComponent`, `QuizPlayerComponent`, `AttemptResultComponent`, `TeacherDashboardComponent`, `StudentQuizListComponent`.
 - REST for commands, GraphQL for lists/details/aggregates, SSE (`fetch` streaming) for explanations, WebSocket for teacher draft-ready notifications.
 - JWT is stored in `localStorage`; see the root README security notes for the XSS/CSRF trade-off.
-- Multimedia asset: `public/assets/revisia-hero.svg`.
+- Design system: single token layer in `src/styles.scss` (light + `[data-theme="dark"]`), Source Sans 3/Fraunces, theme service with system/light/dark persistence (`revisia.theme`, separate from the auth session). No decorative hero imagery inside the app; `public/assets/revisia-hero.svg` is the favicon.

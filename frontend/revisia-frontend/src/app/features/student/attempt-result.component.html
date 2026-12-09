@@ -3,7 +3,7 @@
     mat-button
     [routerLink]="teacherView() ? ['/teacher/quizzes', attempt()?.quizId, 'statistics'] : '/student/history'"
   >
-    <mat-icon>arrow_back</mat-icon>
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
     {{ teacherView() ? 'Statistiques du quiz' : 'Mes tentatives' }}
   </a>
 
@@ -26,7 +26,7 @@
       </div>
       @if (!teacherView()) {
         <a mat-stroked-button [routerLink]="['/student/quizzes', attempt()!.quizId]">
-          <mat-icon>replay</mat-icon>
+          <mat-icon aria-hidden="true">replay</mat-icon>
           Refaire ce quiz
         </a>
       }
@@ -74,7 +74,7 @@
           <mat-card-header>
             <mat-card-title>
               <span class="answer-status" [class.success]="answer.correct" [class.failed]="!answer.correct">
-                <mat-icon>{{ answer.correct ? 'check_circle' : 'cancel' }}</mat-icon>
+                <mat-icon aria-hidden="true">{{ answer.correct ? 'check_circle' : 'cancel' }}</mat-icon>
               </span>
               <span class="answer-prompt">{{ index + 1 }}. {{ answer.prompt }}</span>
             </mat-card-title>
@@ -98,7 +98,7 @@
 
             @if (answer.explanation) {
               <div class="teacher-explanation">
-                <mat-icon>school</mat-icon>
+                <mat-icon aria-hidden="true">school</mat-icon>
                 <p><strong>Explication de l’enseignant :</strong> {{ answer.explanation }}</p>
               </div>
             }

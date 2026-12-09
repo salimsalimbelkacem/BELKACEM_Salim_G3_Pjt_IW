@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,11 +9,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableModule } from '@angular/material/table';
 import { Router, RouterLink } from '@angular/router';
 import { CourseApiService } from '../../core/api/course-api.service';
 import { Course, PageResponse } from '../../core/api/api.models';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { formatFileSize } from '../../shared/format';
+import { SortState, nextSort, sortedBy } from '../../shared/table-sort';
+
+type CourseSortKey = 'title' | 'pageCount' | 'createdAt';
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
@@ -29,6 +33,7 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024;
     MatInputModule,
     MatPaginatorModule,
     MatProgressSpinnerModule,
+    MatTableModule,
     RouterLink,
   ],
   templateUrl: './teacher-course-upload.component.html',
@@ -50,6 +55,11 @@ export class TeacherCourseUploadComponent {
   readonly pageSize = signal(12);
 
   readonly formatFileSize = formatFileSize;
+  readonly displayedColumns = ['title', 'pages', 'size', 'createdAt', 'action'];
+  readonly sort = signal<SortState<CourseSortKey>>({ key: 'createdAt', direction: 'desc' });
+  readonly sortedCourses = computed(() =>
+    sortedBy(this.courses()?.content ?? [], this.sort(), (course, key) => course[key]),
+  );
 
   readonly form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
@@ -132,6 +142,15 @@ export class TeacherCourseUploadComponent {
           this.error.set(this.notifications.messageFrom(error, 'L’import du PDF a échoué.'));
         },
       });
+  }
+
+  toggleSort(key: CourseSortKey): void {
+    this.sort.update((current) => nextSort(current, key));
+  }
+
+  sortIcon(key: CourseSortKey): string {
+    if (this.sort().key !== key) return 'unfold_more';
+    return this.sort().direction === 'asc' ? 'arrow_upward' : 'arrow_downward';
   }
 
   private setFile(file: File | null): void {

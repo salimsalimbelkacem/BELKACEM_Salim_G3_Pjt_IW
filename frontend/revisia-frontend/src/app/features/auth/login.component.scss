@@ -5,89 +5,70 @@
 
 .auth-page {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(380px, 480px);
-  align-items: center;
-  gap: 36px;
-  width: min(1180px, 100%);
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-8);
+  width: min(1080px, 100%);
   margin: 0 auto;
-  padding: 42px 32px;
-}
-
-.auth-visual {
-  position: relative;
-  overflow: hidden;
-  border-radius: 32px;
-  box-shadow: var(--revisia-shadow);
-}
-
-.auth-visual img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.visual-copy {
-  position: absolute;
-  right: 34px;
-  bottom: 34px;
-  left: 34px;
-  color: #fff;
-}
-
-.visual-copy h1 {
-  margin: 16px 0 10px;
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  line-height: 1.02;
-}
-
-.visual-copy p {
-  max-width: 520px;
-  margin: 0;
-  color: rgba(255, 255, 255, 0.86);
-  line-height: 1.65;
+  padding: var(--space-10) var(--space-8);
 }
 
 .auth-card {
-  border-radius: 28px;
-  padding: 12px;
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+}
+
+.auth-info {
+  padding-top: var(--space-2);
+}
+
+.auth-info h1 {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-40);
+  line-height: 1.12;
+}
+
+.auth-info p {
+  max-width: 62ch;
+  color: var(--text-secondary);
+  line-height: 1.65;
 }
 
 .demo-box {
-  margin-top: 22px;
-  padding: 16px;
-  border-radius: 18px;
-  background: var(--revisia-primary-soft);
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-subtle);
+}
+
+.demo-box h2 {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-16);
 }
 
 .demo-box p {
-  margin: 0 0 12px;
-  color: var(--revisia-primary-strong);
-  font-size: 0.82rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  margin-bottom: var(--space-3);
 }
 
 .auth-switch {
-  margin: 24px 0 0;
-  color: var(--revisia-muted);
+  margin: var(--space-6) 0 0;
+  color: var(--text-secondary);
   text-align: center;
 }
 
 @media (max-width: 900px) {
   .auth-page {
     grid-template-columns: 1fr;
-    padding: 22px 18px 34px;
+    padding: var(--space-6) var(--space-4);
   }
 
-  .visual-copy {
-    position: static;
-    padding: 22px;
-    color: var(--revisia-text);
-    background: #fff;
+  .auth-info {
+    order: -1;
   }
 
-  .visual-copy p {
-    color: var(--revisia-muted);
+  .auth-info h1 {
+    font-size: var(--font-size-28);
   }
 }

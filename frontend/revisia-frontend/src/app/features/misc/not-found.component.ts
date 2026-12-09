@@ -38,7 +38,7 @@ import { AuthService } from '../../core/auth/auth.service';
     .panel .mat-icon {
       width: 64px;
       height: 64px;
-      color: var(--revisia-primary);
+      color: var(--accent);
       font-size: 64px;
     }
 

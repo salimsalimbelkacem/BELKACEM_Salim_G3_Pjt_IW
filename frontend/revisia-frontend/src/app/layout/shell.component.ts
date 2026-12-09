@@ -12,6 +12,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
+import { ThemeMode, ThemeService } from '../core/theme/theme.service';
 import { WebsocketService } from '../core/notifications/websocket.service';
 
 interface NavItem {
@@ -19,6 +20,27 @@ interface NavItem {
   path: string;
   icon: string;
 }
+
+interface Crumb {
+  label: string;
+  path: string | null;
+}
+
+const SEGMENT_LABELS: Record<string, string> = {
+  teacher: 'Enseignant',
+  student: 'Étudiant',
+  dashboard: 'Tableau de bord',
+  courses: 'Cours',
+  quizzes: 'Quiz',
+  catalog: 'Catalogue',
+  history: 'Tentatives',
+  statistics: 'Statistiques',
+  attempts: 'Tentative',
+  login: 'Connexion',
+  register: 'Inscription',
+};
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Component({
   selector: 'app-shell',
@@ -41,6 +63,7 @@ export class ShellComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly websocket = inject(WebsocketService);
+  private readonly theme = inject(ThemeService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly destroyRef = inject(DestroyRef);
@@ -51,6 +74,10 @@ export class ShellComponent implements OnDestroy {
   readonly isTeacher = this.auth.isTeacher;
   readonly isSmall = signal(false);
   readonly sidenavOpened = signal(true);
+  readonly currentUrl = signal(this.router.url);
+
+  readonly themeMode = this.theme.mode;
+  readonly resolvedTheme = this.theme.resolved;
 
   readonly navItems = computed<NavItem[]>(() => {
     if (this.auth.isTeacher()) {
@@ -68,6 +95,34 @@ export class ShellComponent implements OnDestroy {
 
   readonly sidenavMode = computed<'side' | 'over'>(() => (this.isSmall() ? 'over' : 'side'));
 
+  readonly themeIcon = computed(() => {
+    if (this.themeMode() === 'system') return 'brightness_auto';
+    return this.resolvedTheme() === 'dark' ? 'dark_mode' : 'light_mode';
+  });
+
+  readonly themeButtonLabel = computed(
+    () => `Thème : ${this.theme.modeLabel(this.themeMode())}. Choisir le thème`,
+  );
+
+  readonly breadcrumbs = computed<Crumb[]>(() => {
+    const segments = this.currentUrl().split('?')[0].split('/').filter(Boolean);
+    const crumbs: Crumb[] = [];
+    let path = '';
+    segments.forEach((segment, index) => {
+      path += `/${segment}`;
+      const isLast = index === segments.length - 1;
+      if (UUID_PATTERN.test(segment)) {
+        crumbs.push({ label: 'Détail', path: null });
+      } else {
+        crumbs.push({
+          label: SEGMENT_LABELS[segment] ?? segment,
+          path: isLast ? null : path,
+        });
+      }
+    });
+    return crumbs;
+  });
+
   constructor() {
     this.breakpointObserver
       .observe([Breakpoints.Handset])
@@ -82,7 +137,8 @@ export class ShellComponent implements OnDestroy {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe((event) => {
+        this.currentUrl.set(event.urlAfterRedirects);
         if (this.isSmall()) {
           this.sidenavOpened.set(false);
         }
@@ -121,6 +177,14 @@ export class ShellComponent implements OnDestroy {
 
   toggleSidenav(): void {
     this.sidenavOpened.update((opened) => !opened);
+  }
+
+  setTheme(mode: ThemeMode): void {
+    this.theme.setMode(mode);
+  }
+
+  isThemeActive(mode: ThemeMode): boolean {
+    return this.themeMode() === mode;
   }
 
   logout(): void {

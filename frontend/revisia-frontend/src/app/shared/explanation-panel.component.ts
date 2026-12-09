@@ -65,7 +65,7 @@ import { NotificationService } from '../core/notifications/notification.service'
   styles: `
     .stream-card {
       margin-top: 14px;
-      border-radius: 16px;
+      border-radius: var(--radius-card);
       background: #f8fbff;
     }
 
@@ -88,7 +88,7 @@ import { NotificationService } from '../core/notifications/notification.service'
       height: 1em;
       margin-left: 3px;
       vertical-align: -2px;
-      background: var(--revisia-primary);
+      background: var(--accent);
       animation: blink 0.9s steps(1) infinite;
     }
 
