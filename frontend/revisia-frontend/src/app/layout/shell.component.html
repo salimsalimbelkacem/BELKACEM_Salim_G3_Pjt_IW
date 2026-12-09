@@ -38,53 +38,8 @@
         </button>
       }
       <span class="spacer"></span>
-      @if (isTeacher()) {
-        <span class="pill teacher hide-sm">
-          <mat-icon aria-hidden="true">school</mat-icon>
-          Enseignant
-        </span>
-      } @else {
-        <span class="pill student hide-sm">
-          <mat-icon aria-hidden="true">person</mat-icon>
-          Étudiant
-        </span>
-      }
-
-      <button
-        mat-icon-button
-        type="button"
-        [matMenuTriggerFor]="themeMenu"
-        [attr.aria-label]="themeButtonLabel()"
-        aria-haspopup="menu"
-      >
-        <mat-icon aria-hidden="true">{{ themeIcon() }}</mat-icon>
-      </button>
-      <mat-menu #themeMenu="matMenu" aria-label="Choisir le thème">
-        <button mat-menu-item type="button" (click)="setTheme('light')">
-          <mat-icon aria-hidden="true">light_mode</mat-icon>
-          <span>Clair</span>
-          @if (isThemeActive('light')) {
-            <mat-icon aria-hidden="true" class="menu-check">check</mat-icon>
-          }
-        </button>
-        <button mat-menu-item type="button" (click)="setTheme('system')">
-          <mat-icon aria-hidden="true">brightness_auto</mat-icon>
-          <span>Système</span>
-          @if (isThemeActive('system')) {
-            <mat-icon aria-hidden="true" class="menu-check">check</mat-icon>
-          }
-        </button>
-        <button mat-menu-item type="button" (click)="setTheme('dark')">
-          <mat-icon aria-hidden="true">dark_mode</mat-icon>
-          <span>Sombre</span>
-          @if (isThemeActive('dark')) {
-            <mat-icon aria-hidden="true" class="menu-check">check</mat-icon>
-          }
-        </button>
-      </mat-menu>
-
       <button mat-button type="button" [matMenuTriggerFor]="userMenu" class="user-button">
-        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <mat-icon class="user-role-icon" aria-hidden="true">{{ roleIcon() }}</mat-icon>
         <span class="user-name hide-sm">{{ displayName() }}</span>
         <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
       </button>
@@ -92,7 +47,30 @@
         <div class="menu-user">
           <strong>{{ displayName() }}</strong>
           <span>{{ user()?.email }}</span>
+          <span>{{ roleLabel() }}</span>
         </div>
+        <button mat-menu-item type="button" (click)="setTheme('light')">
+          <mat-icon aria-hidden="true">light_mode</mat-icon>
+          <span>Thème clair</span>
+          @if (isThemeActive('light')) {
+            <mat-icon aria-hidden="true" class="menu-check">check</mat-icon>
+          }
+        </button>
+        <button mat-menu-item type="button" (click)="setTheme('system')">
+          <mat-icon aria-hidden="true">brightness_auto</mat-icon>
+          <span>Thème système</span>
+          @if (isThemeActive('system')) {
+            <mat-icon aria-hidden="true" class="menu-check">check</mat-icon>
+          }
+        </button>
+        <button mat-menu-item type="button" (click)="setTheme('dark')">
+          <mat-icon aria-hidden="true">dark_mode</mat-icon>
+          <span>Thème sombre</span>
+          @if (isThemeActive('dark')) {
+            <mat-icon aria-hidden="true" class="menu-check">check</mat-icon>
+          }
+        </button>
+        <mat-divider></mat-divider>
         <button mat-menu-item type="button" (click)="logout()">
           <mat-icon aria-hidden="true">logout</mat-icon>
           <span>Se déconnecter</span>

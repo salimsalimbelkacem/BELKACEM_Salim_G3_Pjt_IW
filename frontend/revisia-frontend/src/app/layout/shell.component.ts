@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
@@ -47,6 +48,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
   imports: [
     CommonModule,
     MatButtonModule,
+    MatDividerModule,
     MatIconModule,
     MatListModule,
     MatMenuModule,
@@ -95,14 +97,8 @@ export class ShellComponent implements OnDestroy {
 
   readonly sidenavMode = computed<'side' | 'over'>(() => (this.isSmall() ? 'over' : 'side'));
 
-  readonly themeIcon = computed(() => {
-    if (this.themeMode() === 'system') return 'brightness_auto';
-    return this.resolvedTheme() === 'dark' ? 'dark_mode' : 'light_mode';
-  });
-
-  readonly themeButtonLabel = computed(
-    () => `Thème : ${this.theme.modeLabel(this.themeMode())}. Choisir le thème`,
-  );
+  readonly roleIcon = computed(() => (this.auth.isTeacher() ? 'school' : 'person'));
+  readonly roleLabel = computed(() => (this.auth.isTeacher() ? 'Enseignant' : 'Étudiant'));
 
   readonly breadcrumbs = computed<Crumb[]>(() => {
     const segments = this.currentUrl().split('?')[0].split('/').filter(Boolean);

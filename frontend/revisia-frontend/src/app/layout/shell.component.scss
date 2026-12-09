@@ -112,17 +112,9 @@
   white-space: nowrap;
 }
 
-.avatar {
-  display: inline-grid;
-  width: 34px;
-  height: 34px;
-  margin-right: var(--space-2);
-  place-items: center;
-  border-radius: 50%;
-  color: var(--accent-contrast);
-  background: var(--accent);
-  font-size: var(--font-size-13);
-  font-weight: 700;
+.user-role-icon {
+  margin-right: var(--space-1);
+  color: var(--accent);
 }
 
 .menu-user {
