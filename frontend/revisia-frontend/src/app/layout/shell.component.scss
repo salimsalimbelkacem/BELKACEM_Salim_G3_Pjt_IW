@@ -106,6 +106,7 @@
 }
 
 .user-name {
+  order: -1;
   overflow: hidden;
   max-width: 150px;
   text-overflow: ellipsis;

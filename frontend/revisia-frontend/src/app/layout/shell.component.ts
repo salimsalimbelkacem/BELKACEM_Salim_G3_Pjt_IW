@@ -37,6 +37,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   history: 'Tentatives',
   statistics: 'Statistiques',
   attempts: 'Tentative',
+  settings: 'Moteur IA',
   login: 'Connexion',
   register: 'Inscription',
 };
