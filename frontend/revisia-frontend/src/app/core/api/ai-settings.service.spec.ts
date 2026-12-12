@@ -17,24 +17,21 @@ describe('AiSettingsService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('loads the masked settings and the downloaded local models', () => {
+  it('loads the masked settings', () => {
     service.getSettings().subscribe();
     const settingsRequest = httpMock.expectOne('/api/ai/settings');
     expect(settingsRequest.request.method).toBe('GET');
     settingsRequest.flush({
-      mode: 'LOCAL',
-      baseUrl: 'http://ollama:11434/v1',
-      model: 'qwen2.5:3b-instruct',
+      mode: 'CLOUD',
+      baseUrl: 'https://api.openai.com/v1',
+      model: 'gpt-4o-mini',
       hasApiKey: false,
       apiKeyLast4: null,
       source: 'environment',
       fallbackToMock: true,
     });
 
-    service.listLocalModels().subscribe();
-    const modelsRequest = httpMock.expectOne('/api/ai/local/models');
-    expect(modelsRequest.request.method).toBe('GET');
-    modelsRequest.flush({ models: ['qwen2.5:3b-instruct'] });
+
   });
 
   it('sends the cloud key only on update/test payloads', () => {

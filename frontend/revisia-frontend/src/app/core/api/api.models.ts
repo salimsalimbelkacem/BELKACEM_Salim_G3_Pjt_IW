@@ -222,7 +222,7 @@ export function statusLabel(status: QuizStatus | GenerationStatus | string): str
   }
 }
 
-export type ProviderMode = 'LOCAL' | 'CLOUD' | 'MOCK';
+export type ProviderMode = 'CLOUD' | 'MOCK';
 
 export interface ProviderSettingsView {
   mode: ProviderMode;
@@ -250,14 +250,8 @@ export interface ProviderTestResult {
   model: string;
 }
 
-export interface LocalModels {
-  models: string[];
-}
-
 export function providerModeLabel(mode: ProviderMode): string {
   switch (mode) {
-    case 'LOCAL':
-      return 'Local (Ollama du service)';
     case 'CLOUD':
       return 'Cloud (clé API)';
     case 'MOCK':

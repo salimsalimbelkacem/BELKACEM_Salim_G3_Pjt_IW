@@ -235,9 +235,6 @@ public class OpenAiProvider implements AiProvider {
     }
 
     private void requireApiKey(EffectiveProviderConfig config) {
-        if (config.mode() == ProviderMode.LOCAL) {
-            return;
-        }
         if (config.apiKey() == null || config.apiKey().isBlank()) {
             throw new AiProviderException("API key is not configured", false);
         }

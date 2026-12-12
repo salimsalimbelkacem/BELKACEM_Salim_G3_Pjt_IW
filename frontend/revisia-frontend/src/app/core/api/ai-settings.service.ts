@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LocalModels, ProviderSettingsRequest, ProviderSettingsView, ProviderTestResult } from './api.models';
+import { ProviderSettingsRequest, ProviderSettingsView, ProviderTestResult } from './api.models';
 import { apiUrl } from './api-config';
 
 @Injectable({ providedIn: 'root' })
@@ -24,7 +24,4 @@ export class AiSettingsService {
     return this.http.post<ProviderTestResult>(apiUrl('/api/ai/settings/test'), request ?? {});
   }
 
-  listLocalModels(): Observable<LocalModels> {
-    return this.http.get<LocalModels>(apiUrl('/api/ai/local/models'));
-  }
 }

@@ -15,31 +15,16 @@
   line-height: 1.55;
 }
 
+.mock-note {
+  margin-bottom: var(--space-5);
+}
+
 .panel {
   border-radius: var(--radius-card);
 }
 
-.mode-group {
-  display: grid;
-  gap: var(--space-3);
+.fields {
   margin-top: var(--space-4);
-}
-
-.mode-option {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--bg-subtle);
-}
-
-.mode-text {
-  display: grid;
-  gap: 2px;
-}
-
-.panel-note {
-  margin: 0;
-  line-height: 1.6;
 }
 
 .test-box {
@@ -77,9 +62,4 @@
 
 .test-box.failed .mat-icon {
   color: var(--error);
-}
-
-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85em;
 }

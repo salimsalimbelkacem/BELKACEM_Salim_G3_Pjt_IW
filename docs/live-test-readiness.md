@@ -12,7 +12,7 @@ cd frontend/revisia-frontend && npm start   # dev server + proxy to gateway :808
 
 Seeded accounts: `teacher1@revisia.local` / `Teacher123!`, `student1@revisia.local` / `Student123!` (30 students, 3 teachers, 10 courses, 10 quizzes, 60 attempts seeded).
 
-Offline demo without any cloud key: the in-stack Ollama service with an operator-pulled model (teachers select it under **Moteur IA**), or `AI_PROVIDER=mock` for the fully deterministic generator. Operators pre-pull models with `docker compose exec ollama ollama pull qwen2.5:3b-instruct`; teachers can only select already-downloaded local models, or paste their own cloud API key (encrypted server-side, never shown back). With RabbitMQ down, generation automatically uses the synchronous gRPC fallback and still returns `202 COMPLETED`.
+Offline demo without any cloud key: `AI_PROVIDER=mock` (fully deterministic generator), or cloud mode with the teacher’s own API key configured under **Moteur IA** (encrypted server-side, never shown back). Without a reachable key, generation automatically falls back to the mock provider. With RabbitMQ down, generation automatically uses the synchronous gRPC fallback and still returns `202 COMPLETED`.
 
 ## Demo script (5 minutes)
 
@@ -55,5 +55,5 @@ Offline demo without any cloud key: the in-stack Ollama service with an operator
 ## Known environment limits (documented, not hidden)
 
 - Local verification ran without a Docker daemon and without RabbitMQ: the RabbitMQ path is unit-tested and configured, and the gRPC fallback was exercised end-to-end live. Run `docker compose up --build` where Docker is available for the full primary path.
-- No paid cloud key is required: the default engine is the in-stack Ollama service (operator-pulled `qwen2.5:3b-instruct`); the cloud/OpenAI-compatible client is unit-tested against a local HTTP server, teachers may paste their own key in **Moteur IA**, and the mock generator remains the automatic fallback (also runnable standalone with `AI_PROVIDER=mock`).
+- No paid cloud key is required to run RévisIA: teachers paste their own key in **Moteur IA** for real generation (any OpenAI-compatible provider); without a reachable key the mock generator takes over automatically (also runnable standalone with `AI_PROVIDER=mock`). The cloud client is unit-tested against a local HTTP server.
 - `ExplainQuestion` is exposed over gRPC by ai-service but the UI uses SSE (the specified streaming path); the generated quiz fallback is the gRPC path exercised by the UI.

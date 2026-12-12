@@ -1,6 +1,5 @@
 package com.revisia.ai.controller;
 
-import com.revisia.ai.dto.LocalModelsResponse;
 import com.revisia.ai.dto.ProviderSettingsRequest;
 import com.revisia.ai.dto.ProviderSettingsResponse;
 import com.revisia.ai.dto.ProviderTestResponse;
@@ -60,9 +59,4 @@ public class ProviderSettingsController {
         return settingsService.test(request);
     }
 
-    @GetMapping("/local/models")
-    @Operation(summary = "List models already downloaded on the local Ollama service")
-    public LocalModelsResponse localModels() {
-        return settingsService.listLocalModels();
-    }
 }

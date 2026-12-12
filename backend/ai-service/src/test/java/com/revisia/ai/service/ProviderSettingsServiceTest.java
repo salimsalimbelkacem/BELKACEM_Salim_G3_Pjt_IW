@@ -1,6 +1,5 @@
 package com.revisia.ai.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.revisia.ai.config.AiProperties;
 import com.revisia.ai.dto.ProviderSettingsRequest;
 import com.revisia.ai.entity.AiProviderSettings;
@@ -28,24 +27,24 @@ class ProviderSettingsServiceTest {
     @BeforeEach
     void setUp() {
         properties = new AiProperties();
-        properties.setProvider("local");
-        properties.getOpenai().setBaseUrl("http://ollama:11434/v1");
-        properties.getOpenai().setModel("qwen2.5:3b-instruct");
-        properties.getOpenai().setApiKey("");
+        properties.setProvider("openai");
+        properties.getOpenai().setBaseUrl("https://api.openai.com/v1");
+        properties.getOpenai().setModel("gpt-4o-mini");
+        properties.getOpenai().setApiKey("env-key-7777");
         repository = mock(AiProviderSettingsRepository.class);
         cipher = new ApiKeyCipher(properties, "internal-secret");
-        service = new ProviderSettingsService(repository, cipher, properties, new ObjectMapper());
+        service = new ProviderSettingsService(repository, cipher, properties);
         when(repository.findById(1)).thenReturn(Optional.empty());
     }
 
     @Test
-    void environmentDefaultsToLocalWithoutApiKey() {
+    void environmentDefaultsToCloudWithEnvKey() {
         EffectiveProviderConfig config = service.current();
 
-        assertThat(config.mode()).isEqualTo(ProviderMode.LOCAL);
-        assertThat(config.displayName()).isEqualTo("local");
-        assertThat(config.apiKey()).isEmpty();
-        assertThat(config.maxCourseChars()).isEqualTo(16000);
+        assertThat(config.mode()).isEqualTo(ProviderMode.CLOUD);
+        assertThat(config.displayName()).isEqualTo("openai");
+        assertThat(config.apiKey()).isEqualTo("env-key-7777");
+        assertThat(config.maxCourseChars()).isEqualTo(120000);
         assertThat(config.source()).isEqualTo("environment");
     }
 

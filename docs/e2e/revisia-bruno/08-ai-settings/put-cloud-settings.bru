@@ -1,5 +1,5 @@
 meta {
-  name: Select local model (teacher)
+  name: Save cloud provider settings (teacher)
   type: http
   seq: 4
 }
@@ -17,18 +17,17 @@ headers {
 
 body:json {
   {
-    "mode": "LOCAL",
-    "baseUrl": "http://ollama:11434/v1",
-    "model": "{{localModel}}",
+    "mode": "CLOUD",
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
     "apiKey": null,
     "clearApiKey": false
   }
 }
 
 tests {
-  test("local mode saved", function() {
+  test("cloud settings saved (key unchanged when blank)", function() {
     expect(res.getStatus()).to.equal(200);
-    expect(res.getBody().mode).to.equal("LOCAL");
-    expect(res.getBody().model).to.equal(bru.getVar("localModel"));
+    expect(res.getBody().mode).to.equal("CLOUD");
   });
 }

@@ -56,14 +56,7 @@ Comptes de test (créés si `SEED_ENABLED=true`) :
 | Enseignant | `teacher1@revisia.local` | `Teacher123!` |
 | Étudiant | `student1@revisia.local` | `Student123!` |
 
-Le fournisseur IA par défaut est Ollama en local (`AI_PROVIDER=local`, modèle `qwen2.5:3b-instruct`). Les modèles sont téléchargés par les opérateurs du service dans le volume Ollama (les enseignants ne peuvent pas télécharger depuis l'interface) :
-
-```bash
-docker compose exec ollama ollama pull qwen2.5:3b-instruct
-docker compose exec ollama ollama list
-```
-
-Dans l'application, l'enseignant choisit son moteur dans **Moteur IA** (`/teacher/settings`) : modèle local déjà téléchargé (sélection), fournisseur cloud avec sa propre clé API (chiffrée côté serveur, jamais réaffichée), ou mock hors-ligne. Sans modèle local, définir `AI_PROVIDER=mock` pour une génération déterministe hors ligne, ou `openai` avec une clé `OPENAI_API_KEY`.
+Le fournisseur IA par défaut est un fournisseur cloud compatible OpenAI (`AI_PROVIDER=openai`, modèle `gpt-4o-mini`) : aucun appel réel n'a lieu sans clé API. L'enseignant configure son propre fournisseur dans **Moteur IA** (`/teacher/settings`) : URL de base, modèle et clé API (chiffrée côté serveur, jamais réaffichée). Sans clé joignable, la génération retombe automatiquement sur le mock hors-ligne déterministe.
 
 ## Développement
 

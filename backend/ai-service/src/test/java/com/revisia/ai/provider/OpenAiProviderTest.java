@@ -112,7 +112,9 @@ class OpenAiProviderTest {
         AiProperties properties = new AiProperties();
         properties.setProvider(providerMode);
         properties.getOpenai().setApiKey(apiKey);
-        properties.getOpenai().setBaseUrl("http://localhost:" + server.getAddress().getPort() + "/v1");
+        properties.getOpenai().setBaseUrl(server != null
+                ? "http://localhost:" + server.getAddress().getPort() + "/v1"
+                : "https://api.openai.com/v1");
         properties.getOpenai().setModel("gpt-test");
         properties.getOpenai().setTimeoutSeconds(5);
         QuestionOutputParser parser = new QuestionOutputParser(objectMapper, new QuestionOutputValidator());
@@ -121,27 +123,18 @@ class OpenAiProviderTest {
         ProviderSettingsService settings = new ProviderSettingsService(
                 repository,
                 new ApiKeyCipher(properties, "internal-test-secret"),
-                properties,
-                objectMapper
+                properties
         );
         return new OpenAiProvider(properties, new PromptFactory(), parser, objectMapper, settings);
     }
 
     @Test
-    void generatesWithoutApiKeyInLocalMode() throws Exception {
-        server = server(exchange -> {
-            String content = questionsJson(5);
-            String response = objectMapper.writeValueAsString(objectMapper.createObjectNode()
-                    .set("choices", objectMapper.createArrayNode().add(
-                            objectMapper.createObjectNode().set("message",
-                                    objectMapper.createObjectNode().put("content", content))
-                    )));
-            respond(exchange, 200, response);
-        });
-
-        List<AiQuestion> questions = provider("local", "").generateQuiz(generationPrompt());
-
-        assertThat(questions).hasSize(5);
+    void cloudModeRequiresApiKey() {
+        server = null;
+        assertThatThrownBy(() -> provider("openai", "").generateQuiz(generationPrompt()))
+                .isInstanceOf(AiProviderException.class)
+                .satisfies(ex -> assertThat(((AiProviderException) ex).isRetryable()).isFalse())
+                .hasMessageContaining("API key is not configured");
     }
 
     private HttpServer server(com.sun.net.httpserver.HttpHandler handler) throws IOException {

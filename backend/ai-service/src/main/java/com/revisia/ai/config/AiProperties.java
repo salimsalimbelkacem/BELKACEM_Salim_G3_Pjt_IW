@@ -5,10 +5,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app.ai")
 public class AiProperties {
 
-    private String provider = "local";
+    private String provider = "openai";
     private boolean fallbackToMock = true;
     private int maxCourseChars = 120000;
-    private int localMaxCourseChars = 16000;
     private OpenAi openai = new OpenAi();
     private Retry retry = new Retry();
     private Mock mock = new Mock();
@@ -38,14 +37,6 @@ public class AiProperties {
 
     public void setMaxCourseChars(int maxCourseChars) {
         this.maxCourseChars = maxCourseChars;
-    }
-
-    public int getLocalMaxCourseChars() {
-        return localMaxCourseChars;
-    }
-
-    public void setLocalMaxCourseChars(int localMaxCourseChars) {
-        this.localMaxCourseChars = localMaxCourseChars;
     }
 
     public Settings getSettings() {
@@ -99,8 +90,8 @@ public class AiProperties {
     public static class OpenAi {
 
         private String apiKey = "";
-        private String baseUrl = "http://ollama:11434/v1";
-        private String model = "qwen2.5:3b-instruct";
+        private String baseUrl = "https://api.openai.com/v1";
+        private String model = "gpt-4o-mini";
         private double temperature = 0.4;
         private int maxTokens = 2400;
         private int timeoutSeconds = 90;
