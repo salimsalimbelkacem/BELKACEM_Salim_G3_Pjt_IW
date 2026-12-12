@@ -69,7 +69,7 @@ cd frontend/revisia-frontend && npm install && npm start   # proxy vers la gatew
 cd frontend/revisia-frontend && npm test
 ```
 
-Tests : 80 tests backend (`mvn test`) et 15 tests frontend (`npm test`), plus la collection E2E Bruno dans `docs/e2e/`.
+Tests : 81 tests backend (`mvn test`) et 15 tests frontend (`npm test`), plus la collection E2E Bruno dans `docs/e2e/`.
 
 ## Variables d’environnement principales
 

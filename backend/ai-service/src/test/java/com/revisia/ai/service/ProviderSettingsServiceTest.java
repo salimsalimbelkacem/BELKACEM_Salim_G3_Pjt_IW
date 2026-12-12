@@ -1,5 +1,6 @@
 package com.revisia.ai.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.revisia.ai.config.AiProperties;
 import com.revisia.ai.dto.ProviderSettingsRequest;
 import com.revisia.ai.entity.AiProviderSettings;
@@ -33,7 +34,7 @@ class ProviderSettingsServiceTest {
         properties.getOpenai().setApiKey("env-key-7777");
         repository = mock(AiProviderSettingsRepository.class);
         cipher = new ApiKeyCipher(properties, "internal-secret");
-        service = new ProviderSettingsService(repository, cipher, properties);
+        service = new ProviderSettingsService(repository, cipher, properties, new ObjectMapper());
         when(repository.findById(1)).thenReturn(Optional.empty());
     }
 
@@ -71,6 +72,17 @@ class ProviderSettingsServiceTest {
         assertThat(config.source()).isEqualTo("database");
         assertThat(service.response().hasApiKey()).isTrue();
         assertThat(service.response().apiKeyLast4()).isEqualTo("9999");
+    }
+
+    @Test
+    void detectsMissingModelInProviderList() {
+        ObjectMapper mapper = new ObjectMapper();
+        String body = "{\"data\":[{\"id\":\"gemini-3.8-flash\"},{\"id\":\"gemini-2.5-flash\"}]}";
+
+        assertThat(ProviderSettingsService.modelOffered(body, "gemini-3.8-flash", mapper)).isTrue();
+        assertThat(ProviderSettingsService.modelOffered(body, "gemini-2.0-flash", mapper)).isFalse();
+        assertThat(ProviderSettingsService.availableModelIds(body, mapper))
+                .containsExactly("gemini-3.8-flash", "gemini-2.5-flash");
     }
 
     @Test

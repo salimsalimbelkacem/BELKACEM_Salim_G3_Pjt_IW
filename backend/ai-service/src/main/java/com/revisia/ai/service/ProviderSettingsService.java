@@ -1,5 +1,7 @@
 package com.revisia.ai.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.revisia.ai.config.AiProperties;
 import com.revisia.ai.dto.ProviderSettingsRequest;
 import com.revisia.ai.dto.ProviderSettingsResponse;
@@ -19,6 +21,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,16 +37,19 @@ public class ProviderSettingsService {
     private final AiProviderSettingsRepository repository;
     private final ApiKeyCipher cipher;
     private final AiProperties properties;
+    private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
     public ProviderSettingsService(
             AiProviderSettingsRepository repository,
             ApiKeyCipher cipher,
-            AiProperties properties
+            AiProperties properties,
+            ObjectMapper objectMapper
     ) {
         this.repository = repository;
         this.cipher = cipher;
         this.properties = properties;
+        this.objectMapper = objectMapper;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
                 .build();
@@ -145,7 +152,11 @@ public class ProviderSettingsService {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             long latency = System.currentTimeMillis() - started;
             if (response.statusCode() / 100 == 2) {
-                return new ProviderTestResponse(true, "Fournisseur cloud joignable.", latency, config.displayName(), config.model());
+                if (!modelOffered(response.body(), config.model(), objectMapper)) {
+                    String available = String.join(", ", availableModelIds(response.body(), objectMapper).subList(0, Math.min(8, availableModelIds(response.body(), objectMapper).size())));
+                    return failed(config, started, "Le modèle « " + config.model() + " » n’est pas proposé par ce fournisseur. Exemples disponibles : " + available + ".");
+                }
+                return new ProviderTestResponse(true, "Fournisseur cloud joignable et modèle disponible.", latency, config.displayName(), config.model());
             }
             return failed(config, started, "Le fournisseur a répondu HTTP " + response.statusCode() + ". Vérifiez la clé API et l’URL.");
         } catch (IOException ex) {
@@ -153,6 +164,30 @@ public class ProviderSettingsService {
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             return failed(config, started, "Test interrompu.");
+        }
+    }
+
+    static boolean modelOffered(String responseBody, String model, ObjectMapper mapper) {
+        List<String> available = availableModelIds(responseBody, mapper);
+        return available.isEmpty() || available.contains(model);
+    }
+
+    static List<String> availableModelIds(String responseBody, ObjectMapper mapper) {
+        try {
+            JsonNode data = mapper.readTree(responseBody).path("data");
+            if (!data.isArray()) {
+                return List.of();
+            }
+            List<String> ids = new ArrayList<>();
+            for (JsonNode entry : data) {
+                String id = entry.path("id").asText(null);
+                if (id != null && !id.isBlank()) {
+                    ids.add(id);
+                }
+            }
+            return ids;
+        } catch (Exception ex) {
+            return List.of();
         }
     }
 

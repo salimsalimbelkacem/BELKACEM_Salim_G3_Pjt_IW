@@ -123,7 +123,8 @@ class OpenAiProviderTest {
         ProviderSettingsService settings = new ProviderSettingsService(
                 repository,
                 new ApiKeyCipher(properties, "internal-test-secret"),
-                properties
+                properties,
+                objectMapper
         );
         return new OpenAiProvider(properties, new PromptFactory(), parser, objectMapper, settings);
     }

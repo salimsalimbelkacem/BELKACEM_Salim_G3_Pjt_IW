@@ -121,7 +121,7 @@ BT /F1 11 Tf 1 0 0 1 56 432 Tm (états de chargement et d'erreur, tableaux triabl
 BT /F1 11 Tf 1 0 0 1 56 412 Tm (tokens centralisés avec thèmes clair et sombre vérifiés au contraste WCAG 4.5:1 dans les) Tj ET
 BT /F1 11 Tf 1 0 0 1 56 392 Tm (deux thèmes.) Tj ET
 BT /F2 15 Tf 1 0 0 1 56 354 Tm (8. Tests et validation) Tj ET
-BT /F1 11 Tf 1 0 0 1 56 327 Tm (- Backend : 80 tests \(auth 8, course 12, quiz 19, attempt 13, ai 28\) couvrant validation,) Tj ET
+BT /F1 11 Tf 1 0 0 1 56 327 Tm (- Backend : 81 tests \(auth 8, course 12, quiz 19, attempt 13, ai 29\) couvrant validation,) Tj ET
 BT /F1 11 Tf 1 0 0 1 56 308 Tm (  publication, scoring, propriété des ressources, chiffrement et résolution du moteur) Tj ET
 BT /F1 11 Tf 1 0 0 1 56 289 Tm (  \(local sans clé, cloud avec clé, mock\), parsing, génération et explication auditée.) Tj ET
 BT /F1 11 Tf 1 0 0 1 56 270 Tm (- Frontend : 15 tests Vitest \(session, login, thème, GraphQL, réglages IA, parsing SSE\).) Tj ET
