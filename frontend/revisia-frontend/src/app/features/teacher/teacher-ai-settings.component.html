@@ -44,6 +44,7 @@
             <mat-form-field appearance="outline">
               <mat-label>URL de base (compatible OpenAI)</mat-label>
               <input matInput formControlName="baseUrl" placeholder="https://api.openai.com/v1" />
+              <mat-hint>Ex. OpenAI&nbsp;: https://api.openai.com/v1 — Gemini gratuit&nbsp;: https://generativelanguage.googleapis.com/v1beta/openai/</mat-hint>
               @if (form.controls.baseUrl.hasError('required') && form.controls.baseUrl.touched) {
                 <mat-error>L’URL de base est requise.</mat-error>
               }

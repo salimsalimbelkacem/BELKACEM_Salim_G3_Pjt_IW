@@ -79,7 +79,10 @@ public class OpenAiProvider implements AiProvider {
         body.put("model", config.model());
         body.put("temperature", properties.getOpenai().getTemperature());
         body.put("max_tokens", properties.getOpenai().getMaxTokens());
-        body.putObject("response_format").put("type", "json_object");
+        // Gemini's OpenAI-compatible endpoint may reject response_format; the prompt already demands strict JSON.
+        if (!isGeminiCompatible(config)) {
+            body.putObject("response_format").put("type", "json_object");
+        }
         ArrayNode messages = body.putArray("messages");
         addMessage(messages, "system", promptFactory.generationSystemPrompt(prompt.questionCount()));
         addMessage(messages, "user", promptFactory.generationUserPrompt(prompt));
@@ -101,7 +104,9 @@ public class OpenAiProvider implements AiProvider {
         body.put("temperature", properties.getOpenai().getTemperature());
         body.put("max_tokens", properties.getOpenai().getMaxTokens());
         body.put("stream", true);
-        body.putObject("stream_options").put("include_usage", true);
+        if (!isGeminiCompatible(config)) {
+            body.putObject("stream_options").put("include_usage", true);
+        }
         ArrayNode messages = body.putArray("messages");
         addMessage(messages, "system", promptFactory.explanationSystemPrompt());
         addMessage(messages, "user", promptFactory.explanationUserPrompt(prompt));
@@ -232,6 +237,10 @@ public class OpenAiProvider implements AiProvider {
             return null;
         }
         return value.length() <= maxLength ? value : value.substring(0, maxLength);
+    }
+
+    private boolean isGeminiCompatible(EffectiveProviderConfig config) {
+        return config.baseUrl() != null && config.baseUrl().contains("generativelanguage.googleapis.com");
     }
 
     private void requireApiKey(EffectiveProviderConfig config) {
